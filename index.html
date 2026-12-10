@@ -93,6 +93,21 @@ h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;marg
 .cap{display:flex;flex-direction:column;margin-top:8px;font-size:.9375rem;font-weight:600}
 .cap span{font-size:.875rem;font-weight:400;color:var(--ink2)}
 
+.track{padding:12px}
+.track svg{display:block;width:100%;height:auto;font:600 12px -apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif}
+.track .isl{fill:var(--ink3);opacity:.55}
+.track .past{stroke:var(--ink3);stroke-width:2;fill:none;stroke-linecap:round}
+.track .ahead{stroke:var(--l3);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-dasharray:1 7}
+.track .tick{fill:var(--card);stroke:var(--l3);stroke-width:2}
+.track .lab{fill:var(--ink2);font-weight:500}
+.track .here{fill:var(--accent)}
+.track .name{fill:var(--ink)}
+.track .now{fill:var(--l3)}
+.track .halo{fill:var(--l3);opacity:.18}
+.track .scale{stroke:var(--ink3);stroke-width:1.5}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8125rem;color:var(--ink2);padding:6px 8px 4px}
+.key b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.key u{display:inline-block;width:18px;border-top:3px dotted var(--l3);margin-right:6px;vertical-align:3px;text-decoration:none}
 footer{margin:44px 0 36px;font-size:.75rem;line-height:1.5;color:var(--ink3)}
 footer p+p{margin-top:8px}
 
@@ -159,6 +174,15 @@ footer p+p{margin-top:8px}
         <div class="pct" id="galePct">–</div>
         <div style="flex:1"><div class="t">Chance of gale-force wind in the next 24 hours</div><div class="meter"><i id="galeBar"></i></div></div>
       </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-path">
+    <h2 id="h-path">Storm path</h2>
+    <p class="sub">Where the centre is now and where it is heading.</p>
+    <div class="card track fade">
+      <div id="track"></div>
+      <div class="key"><span><b style="background:var(--l3)"></b>Storm now</span><span><u></u>Expected path</span><span><b style="background:var(--accent)"></b><span id="keyName">Your island</span></span></div>
     </div>
   </section>
 
@@ -337,13 +361,54 @@ function render(p, x){
   $("galePct").textContent = x.gale == null ? "–" : x.gale + "%"; $("galeBar").style.width = (x.gale || 0) + "%";
 }
 
+/* ---------- storm path: a plain picture, nothing to zoom or tap ---------- */
+function drawTrack(){
+  const box = $("track"), now = Date.now(), W = Math.min(box.clientWidth || 320, 640);
+  $("keyName").textContent = island.name;
+  const pts = storm ? storm.track.map((p, i) => p && { ...p, ms: storm.t0 + i * HOUR }).filter(Boolean) : [];
+  const here = storm && stormAt(storm, now);
+  const past = here ? pts.filter(p => p.ms <= now) : [], ahead = here ? pts.filter(p => p.ms > now && p.ms <= now + 36 * HOUR) : [];
+  const shown = here ? [...past, here, ...ahead] : [];
+  // Frame: the whole island chain, widened to take in the path.
+  const lat0 = -1.3, lat1 = 7.6;
+  let lon0 = Math.min(72.2, ...shown.map(p => p.lon)) - .7, lon1 = Math.max(74.2, ...shown.map(p => p.lon)) + .7;
+  const minSpan = (lat1 - lat0) * .8; if (lon1 - lon0 < minSpan){ const pad = (minSpan - (lon1 - lon0)) / 2; lon0 -= pad; lon1 += pad; }
+  const k = W / (lon1 - lon0), Hh = Math.round((lat1 - lat0) * k), X = p => ((p.lon - lon0) * k).toFixed(1), Y = p => ((lat1 - p.lat) * k).toFixed(1);
+  let g = "";
+  for (const [, list] of ATOLLS) for (const [, lat, lon] of list) g += `<circle class="isl" cx="${X({lon})}" cy="${Y({lat})}" r="2.2"/>`;
+  if (here){
+    if (past.length) g += `<polyline class="past" points="${[...past, here].map(p => X(p) + "," + Y(p)).join(" ")}"/>`;
+    if (ahead.length) g += `<polyline class="ahead" points="${[here, ...ahead].map(p => X(p) + "," + Y(p)).join(" ")}"/>`;
+    let lastX = +X(here), lastDay = dayDiff(now), n = 0;
+    for (const p of ahead){
+      if (mv(p.ms).getUTCHours() % 6 || Math.abs(+X(p) - lastX) < 46) continue;
+      const d = dayDiff(p.ms), text = clock(p.ms) + (d !== lastDay ? " " + DAYS[mv(p.ms).getUTCDay()].slice(0, 3) : "");
+      const x = Math.min(W - 30, Math.max(30, +X(p))), up = n++ % 2 === 0;
+      g += `<circle class="tick" cx="${X(p)}" cy="${Y(p)}" r="4"/><text class="lab" x="${x}" y="${+Y(p) + (up ? -11 : 21)}" text-anchor="middle">${text}</text>`;
+      lastX = +X(p); lastDay = d;
+    }
+  }
+  // Your island, labelled on the side away from the storm.
+  const west = !here || here.lon >= island.lon, ix = +X(island), iy = +Y(island);
+  g += `<circle class="here" cx="${ix}" cy="${iy}" r="10" opacity=".2"/><circle class="here" cx="${ix}" cy="${iy}" r="5"/>`;
+  g += `<text class="name" x="${ix + (west ? -14 : 14)}" y="${iy + 4}" text-anchor="${west ? "end" : "start"}">${esc(island.name)}</text>`;
+  if (here){ const sx = +X(here), sy = +Y(here);
+    g += `<circle class="halo" cx="${sx}" cy="${sy}" r="20"/><circle class="now" cx="${sx}" cy="${sy}" r="8"/><text class="now" x="${Math.min(W - 20, Math.max(20, sx))}" y="${sy + 36}" text-anchor="middle">Now</text>`; }
+  else g += `<text class="lab" x="${W / 2}" y="24" text-anchor="middle">No storm centre near the Maldives right now.</text>`;
+  const bar = 200 / 111.2 * k;
+  g += `<line class="scale" x1="12" y1="${Hh - 12}" x2="${(12 + bar).toFixed(1)}" y2="${Hh - 12}"/><text class="lab" x="12" y="${Hh - 20}">200 km</text>`;
+  const alt = here ? `Map of the Maldives. The storm centre is ${round10(km(island, here))} kilometres ${direction(island, here)} of ${island.name}.` : "Map of the Maldives. No storm centre nearby.";
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(alt)}">${g}</svg>`;
+}
+
 /* ---------- state and refresh ---------- */
 const DEFAULT = { name:"Malé", atoll:"Kaafu", lat:4.175, lon:73.509 };
 let island = store.get("kaani.island") || DEFAULT, data = null, storm = store.get("kaani.storm"), busy = false;
 if (storm && Date.now() - storm.at > STORM_TTL * 2) storm = null;
 const key = p => `kaani.fc.${p.lat},${p.lon}`;
 
-function paint(){ if (!data) return;
+function paint(){ try { drawTrack(); } catch (e) { console.error(e); }
+  if (!data) return;
   try { render(island, summarise(island, data, storm)); document.body.classList.remove("loading");
     $("stamp").textContent = "Updated " + clock(data.at) + ". Refreshes by itself."; }
   catch (e) { console.error(e); } }
@@ -439,6 +504,8 @@ function closeSheet(){ document.body.classList.remove("open"); document.body.sty
 $("pick").onclick = openSheet; $("done").onclick = closeSheet; $("scrim").onclick = closeSheet; $("q").oninput = onSearch;
 $("list").onclick = e => { const b = e.target.closest(".row"); if (b) { closeSheet(); choose(JSON.parse(b.dataset.p)); window.scrollTo({ top: 0 }); } };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { try { drawTrack(); } catch {} }, 150); });
 
 /* ---------- go ---------- */
 choose(island);
