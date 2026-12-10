@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kaani">
 <title>Kaani Watch</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="lib/leaflet-gesture-handling.min.css">
 <style>
 :root{
   --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --ink2:#6e6e73; --ink3:#86868b; --line:rgba(0,0,0,.08);
@@ -76,12 +78,10 @@ h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;marg
 .meter{height:6px;border-radius:3px;background:var(--track);margin-top:8px;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:3px;background:var(--l2);width:0;transition:width .5s var(--ease)}
 
-/* cameras: all on the page, all the same size */
-.cams{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
-@media (min-width:700px){.cams{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:1000px){.cams{grid-template-columns:repeat(5,1fr)}}
+/* cameras: one per row on phones, three on desktop */
+.cams{display:grid;grid-template-columns:1fr;gap:20px 12px}
+@media (min-width:760px){.cams{grid-template-columns:repeat(3,1fr)}}
 .cam{min-width:0}
-.frame .msg{font-size:.8125rem}
 .frame{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#111}
 .frame video{width:100%;height:100%;object-fit:cover;display:block}
 .frame .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:.9375rem;text-align:center;padding:16px}
@@ -90,24 +90,44 @@ h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;marg
 .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff453a}
 .playing .live{display:flex}.playing .msg{display:none}
 .fs{position:absolute;right:6px;bottom:6px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:#fff}
-.cap{display:flex;flex-direction:column;margin-top:8px;font-size:.9375rem;font-weight:600}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;font-size:1.0625rem;font-weight:600}
 .cap span{font-size:.875rem;font-weight:400;color:var(--ink2)}
 
-.track{padding:12px}
-.track svg{display:block;width:100%;height:auto;font:600 12px -apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif}
-.track .isl{fill:var(--ink3);opacity:.55}
-.track .past{stroke:var(--ink3);stroke-width:2;fill:none;stroke-linecap:round}
-.track .ahead{stroke:var(--l3);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-dasharray:1 7}
-.track .tick{fill:var(--card);stroke:var(--l3);stroke-width:2}
-.track .lab{fill:var(--ink2);font-weight:500}
-.track .here{fill:var(--accent)}
-.track .name{fill:var(--ink)}
-.track .now{fill:var(--l3)}
-.track .halo{fill:var(--l3);opacity:.18}
-.track .scale{stroke:var(--ink3);stroke-width:1.5}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8125rem;color:var(--ink2);padding:6px 8px 4px}
+.track{padding:0;overflow:hidden}
+.mapwrap{position:relative}
+#track{aspect-ratio:4/5;background:#0b1a2e;z-index:0}
+@media (min-width:760px){#track{aspect-ratio:16/9}}
+#track .leaflet-tile-pane{filter:saturate(.85) brightness(.82) contrast(1.05)}
+#track .leaflet-control-zoom{border:0;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#track .leaflet-control-zoom a{width:40px;height:40px;line-height:40px;font-size:20px;color:#1d1d1f}
+#track .leaflet-control-attribution{font-size:10px;background:rgba(0,0,0,.45);color:rgba(255,255,255,.8);border-radius:8px 0 0 0;padding:1px 6px}
+#track .leaflet-control-attribution a{color:inherit}
+.chip{position:absolute;left:12px;top:12px;z-index:500;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);color:#fff;border-radius:14px;padding:8px 12px;pointer-events:none;max-width:70%}
+.chip b{display:block;font-size:1.0625rem;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.chip span{display:block;font-size:.8125rem;opacity:.85;font-variant-numeric:tabular-nums}
+.lbl{color:#fff;font:600 12px -apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
+.lbl.tk{font-weight:500;transform:translate(-50%,-24px);width:max-content}
+.lbl.me{transform:translate(12px,-8px);font-size:13px}
+.lbl.nm{font-weight:500;opacity:.9;transform:translate(8px,-8px);display:none}
+.z8 .nm.atoll,.z10 .nm.isl{display:block}
+.z10 .nm.atoll{display:none}
+.pin{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(41,151,255,.3),0 1px 4px rgba(0,0,0,.5)}
+.cy{position:relative;width:48px;height:48px}
+.cy i{position:absolute;inset:0;border-radius:50%;background:#ff453a;opacity:.35;animation:pulse 2s ease-out infinite}
+.cy svg{position:absolute;inset:8px;width:32px;height:32px;animation:spin 3.5s linear infinite;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+@keyframes pulse{from{transform:scale(.45);opacity:.55}to{transform:scale(1.25);opacity:0}}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.ctl{display:flex;align-items:center;gap:14px;padding:14px 16px 6px}
+.playbtn{flex:none;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;transition:transform .1s ease-out,opacity .1s ease-out}
+.playbtn:active{transform:scale(.94);opacity:.85}
+.playbtn:disabled{opacity:.35}
+.scrub{flex:1;min-width:0}
+.scrub input{width:100%;height:28px;accent-color:var(--accent);margin:0;display:block;touch-action:pan-y}
+.scrub div{display:flex;justify-content:space-between;font-size:.75rem;color:var(--ink3);margin-top:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8125rem;color:var(--ink2);padding:8px 16px 16px}
 .key b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.key u{display:inline-block;width:18px;border-top:3px dotted var(--l3);margin-right:6px;vertical-align:3px;text-decoration:none}
+.key u{display:inline-block;width:18px;border-top:3px dotted var(--ink2);margin-right:6px;vertical-align:3px;text-decoration:none}
+.key em{display:inline-block;width:16px;height:10px;border-radius:3px;background:var(--ink3);opacity:.5;margin-right:6px;vertical-align:-1px}
 footer{margin:44px 0 36px;font-size:.75rem;line-height:1.5;color:var(--ink3)}
 footer p+p{margin-top:8px}
 
@@ -177,24 +197,34 @@ footer p+p{margin-top:8px}
     </div>
   </section>
 
-  <section aria-labelledby="h-path">
-    <h2 id="h-path">Storm path</h2>
-    <p class="sub">Where the centre is now and where it is heading.</p>
-    <div class="card track fade">
-      <div id="track"></div>
-      <div class="key"><span><b style="background:var(--l3)"></b>Storm now</span><span><u></u>Expected path</span><span><b style="background:var(--accent)"></b><span id="keyName">Your island</span></span></div>
-    </div>
-  </section>
-
   <section aria-labelledby="h-cams">
     <h2 id="h-cams">Live cameras</h2>
     <p class="sub">Nearest to you first.</p>
     <div class="cams" id="cams"></div>
   </section>
 
+  <section aria-labelledby="h-path">
+    <h2 id="h-path">Storm path</h2>
+    <p class="sub">Press play to watch where the storm is expected to go.</p>
+    <div class="card track">
+      <div class="mapwrap">
+        <div id="track"></div>
+        <div class="chip" aria-live="off"><b id="chipT">Loading…</b><span id="chipD"></span></div>
+      </div>
+      <div class="ctl">
+        <button class="playbtn" id="play" aria-label="Play the storm path" disabled>
+          <svg id="icoPlay" width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M2 1.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 2 1.5Z" fill="currentColor"/></svg>
+          <svg id="icoPause" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true" style="display:none"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="currentColor"/></svg>
+        </button>
+        <div class="scrub"><input id="scrub" type="range" min="0" max="48" step="0.25" value="0" aria-label="Time along the storm path" disabled><div><span>Now</span><span id="scrubEnd"></span></div></div>
+      </div>
+      <div class="key"><span><b style="background:#ff453a"></b>Storm centre</span><span><u></u>Expected path</span><span><em></em>Where it could go</span><span><b style="background:var(--accent)"></b><span id="keyName">Your island</span></span></div>
+    </div>
+  </section>
+
   <footer>
     <p>Follow the Maldives Meteorological Service for official warnings. This page is a guide, not an official forecast. Forecast figures can run lower than what a cyclone delivers close to its centre.</p>
-    <p>Forecast data: Open-Meteo (ECMWF). Storm position is estimated from the forecast model. Cameras: Dhiraagu. Times are Maldives time.</p>
+    <p>Forecast data: Open-Meteo (ECMWF). Storm position and path are estimated from the forecast model; the shaded area uses typical forecast error. Cameras: Dhiraagu. Map imagery: Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016). Times are Maldives time.</p>
   </footer>
 </main>
 
@@ -208,7 +238,9 @@ footer p+p{margin-top:8px}
   <div class="list" id="list"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.light.min.js" defer></script>
+<script src="lib/hls.light.min.js" defer></script>
+<script src="lib/leaflet.js"></script>
+<script src="lib/leaflet-gesture-handling.min.js"></script>
 <script>
 "use strict";
 const ATOLLS = [["Haa Alif",[["Dhidhdhoo",6.887,73.114]]],["Haa Dhaalu",[["Kulhudhuffushi",6.622,73.07]]],["Shaviyani",[["Funadhoo",6.151,73.29]]],["Noonu",[["Manadhoo",5.767,73.414]]],["Raa",[["Ungoofaaru",5.668,73.03]]],["Baa",[["Eydhafushi",5.103,73.071]]],["Lhaviyani",[["Naifaru",5.444,73.366]]],["Kaafu",[["Hulhumalé",4.211,73.538],["Maafushi",3.942,73.491],["Malé",4.175,73.509],["Thulusdhoo",4.374,73.651],["Villimalé",4.173,73.485]]],["Alif Alif",[["Rasdhoo",4.263,72.992]]],["Alif Dhaal",[["Dhangethi",3.608,72.955],["Maamigili",3.477,72.836],["Mahibadhoo",3.757,72.969],["Mandhoo",3.697,72.71]]],["Vaavu",[["Felidhoo",3.472,73.547],["Fulidhoo",3.68,73.416],["Keyodhoo",3.462,73.55],["Rakeedhoo",3.315,73.47],["Thinadhoo",3.488,73.538]]],["Meemu",[["Dhiggaru",3.114,73.563],["Kolhufushi",2.78,73.425],["Maduvvari",3.105,73.572],["Mulah",2.947,73.585],["Muli",2.922,73.581],["Naalaafushi",2.895,73.577],["Raimmandhoo",3.09,73.639],["Veyvah",2.956,73.6]]],["Faafu",[["Bileddhoo",3.118,72.984],["Dharanboodhoo",3.063,72.926],["Feeali",3.27,73.002],["Magoodhoo",3.077,72.959],["Nilandhoo",3.057,72.89]]],["Dhaalu",[["Bandidhoo",2.937,72.99],["Hulhudheli",2.858,72.846],["Kudahuvadhoo",2.671,72.894],["Maaenboodhoo",2.696,72.964],["Meedhoo",2.998,73.007],["Rinbudhoo",2.924,72.895]]],["Thaa",[["Buruni",2.559,73.107],["Dhiyamigili",2.339,73.337],["Gaadhiffushi",2.253,73.213],["Guraidhoo",2.325,73.319],["Hirilandhoo",2.271,72.932],["Kandoodhoo",2.32,72.917],["Kinbidhoo",2.169,73.068],["Madifushi",2.356,73.355],["Omadhoo",2.168,73.024],["Thimarafushi",2.209,73.148],["Vandhoo",2.292,72.942],["Veymandoo",2.188,73.096],["Vilufushi",2.503,73.309]]],["Laamu",[["Dhanbidhoo",2.095,73.545],["Fonadhoo",1.832,73.503],["Gan",1.912,73.54],["Hithadhoo",1.797,73.388],["Isdhoo",2.119,73.567],["Kunahandhoo",1.783,73.368],["Maabaidhoo",2.029,73.533],["Maamendhoo",1.817,73.389],["Maavah",1.886,73.244],["Mundoo",2.012,73.534]]],["Gaafu Alif",[["Viligili",0.759,73.433]]],["Gaafu Dhaalu",[["Thinadhoo",0.531,73.0]]],["Fuvahmulah",[["Fuvahmulah",-0.299,73.424]]],["Addu",[["Hithadhoo",-0.607,73.089]]]];
@@ -361,45 +393,96 @@ function render(p, x){
   $("galePct").textContent = x.gale == null ? "–" : x.gale + "%"; $("galeBar").style.width = (x.gale || 0) + "%";
 }
 
-/* ---------- storm path: a plain picture, nothing to zoom or tap ---------- */
-function drawTrack(){
-  const box = $("track"), now = Date.now(), W = Math.min(box.clientWidth || 320, 640);
-  $("keyName").textContent = island.name;
-  const pts = storm ? storm.track.map((p, i) => p && { ...p, ms: storm.t0 + i * HOUR }).filter(Boolean) : [];
-  const here = storm && stormAt(storm, now);
-  const past = here ? pts.filter(p => p.ms <= now) : [], ahead = here ? pts.filter(p => p.ms > now && p.ms <= now + 36 * HOUR) : [];
-  const shown = here ? [...past, here, ...ahead] : [];
-  // Frame: the whole island chain, widened to take in the path.
-  const lat0 = -1.3, lat1 = 7.6;
-  let lon0 = Math.min(72.2, ...shown.map(p => p.lon)) - .7, lon1 = Math.max(74.2, ...shown.map(p => p.lon)) + .7;
-  const minSpan = (lat1 - lat0) * .8; if (lon1 - lon0 < minSpan){ const pad = (minSpan - (lon1 - lon0)) / 2; lon0 -= pad; lon1 += pad; }
-  const k = W / (lon1 - lon0), Hh = Math.round((lat1 - lat0) * k), X = p => ((p.lon - lon0) * k).toFixed(1), Y = p => ((lat1 - p.lat) * k).toFixed(1);
-  let g = "";
-  for (const [, list] of ATOLLS) for (const [, lat, lon] of list) g += `<circle class="isl" cx="${X({lon})}" cy="${Y({lat})}" r="2.2"/>`;
-  if (here){
-    if (past.length) g += `<polyline class="past" points="${[...past, here].map(p => X(p) + "," + Y(p)).join(" ")}"/>`;
-    if (ahead.length) g += `<polyline class="ahead" points="${[here, ...ahead].map(p => X(p) + "," + Y(p)).join(" ")}"/>`;
-    let lastX = +X(here), lastDay = dayDiff(now), n = 0;
-    for (const p of ahead){
-      if (mv(p.ms).getUTCHours() % 6 || Math.abs(+X(p) - lastX) < 46) continue;
-      const d = dayDiff(p.ms), text = clock(p.ms) + (d !== lastDay ? " " + DAYS[mv(p.ms).getUTCDay()].slice(0, 3) : "");
-      const x = Math.min(W - 30, Math.max(30, +X(p))), up = n++ % 2 === 0;
-      g += `<circle class="tick" cx="${X(p)}" cy="${Y(p)}" r="4"/><text class="lab" x="${x}" y="${+Y(p) + (up ? -11 : 21)}" text-anchor="middle">${text}</text>`;
-      lastX = +X(p); lastDay = d;
-    }
+/* ---------- storm path: real islands and atolls, with a play control ---------- */
+const PLAY_HOURS = 48, PLAY_SECONDS = 14;
+let map = null, drawn = null, stormMk = null, fitKey = null;
+const play = { v: 0, on: false, max: 0 };
+const ll = p => [p.lat, p.lon];
+const coneKm = h => 30 + 2.3 * h;                       // typical forecast track error, growing with time
+const label = (p, cls, text) => L.marker(ll(p), { interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="lbl ${cls}">${esc(text)}</div>` }) });
+
+function ensureMap(){
+  if (map) return true; if (!window.L) return false;
+  map = L.map("track", { gestureHandling: true, minZoom: 5, maxZoom: 12, zoomSnap: .5, maxBounds: [[-14, 52], [20, 94]], maxBoundsViscosity: .8 });
+  map.attributionControl.setPrefix(false); map.zoomControl.setPosition("topright");
+  L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg", { maxZoom: 12, attribution: 'Imagery: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX' }).addTo(map);
+  for (const [atoll, list] of ATOLLS){
+    const mid = { lat: list.reduce((a, x) => a + x[1], 0) / list.length, lon: list.reduce((a, x) => a + x[2], 0) / list.length };
+    label(mid, "nm atoll", atoll).addTo(map);
+    for (const [name, lat, lon] of list) label({ lat, lon }, "nm isl", name).addTo(map);
   }
-  // Your island, labelled on the side away from the storm.
-  const west = !here || here.lon >= island.lon, ix = +X(island), iy = +Y(island);
-  g += `<circle class="here" cx="${ix}" cy="${iy}" r="10" opacity=".2"/><circle class="here" cx="${ix}" cy="${iy}" r="5"/>`;
-  g += `<text class="name" x="${ix + (west ? -14 : 14)}" y="${iy + 4}" text-anchor="${west ? "end" : "start"}">${esc(island.name)}</text>`;
-  if (here){ const sx = +X(here), sy = +Y(here);
-    g += `<circle class="halo" cx="${sx}" cy="${sy}" r="20"/><circle class="now" cx="${sx}" cy="${sy}" r="8"/><text class="now" x="${Math.min(W - 20, Math.max(20, sx))}" y="${sy + 36}" text-anchor="middle">Now</text>`; }
-  else g += `<text class="lab" x="${W / 2}" y="24" text-anchor="middle">No storm centre near the Maldives right now.</text>`;
-  const bar = 200 / 111.2 * k;
-  g += `<line class="scale" x1="12" y1="${Hh - 12}" x2="${(12 + bar).toFixed(1)}" y2="${Hh - 12}"/><text class="lab" x="12" y="${Hh - 20}">200 km</text>`;
-  const alt = here ? `Map of the Maldives. The storm centre is ${round10(km(island, here))} kilometres ${direction(island, here)} of ${island.name}.` : "Map of the Maldives. No storm centre nearby.";
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(alt)}">${g}</svg>`;
+  const zoomed = () => { const c = map.getContainer().classList, z = map.getZoom(); c.toggle("z8", z >= 7.5); c.toggle("z10", z >= 10); };
+  map.on("zoomend", zoomed); map.setView([3.2, 73.4], 6); zoomed();
+  drawn = L.layerGroup().addTo(map);
+  return true;
 }
+
+function cone(fut, now){
+  const P = fut.map((p, i) => { if (!i) return p; let a = 0, b = 0, n = 0;
+    for (let j = Math.max(0, i - 3); j <= Math.min(fut.length - 1, i + 3); j++){ a += fut[j].lat; b += fut[j].lon; n++; }
+    return { lat: a / n, lon: b / n, ms: p.ms }; });
+  const kx = p => 111.2 * Math.cos(rad(p.lat)), left = [], right = [], head = [];
+  const off = (p, r, ang) => [p.lat + r * Math.sin(ang) / 111.2, p.lon + r * Math.cos(ang) / kx(p)];
+  P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
+    const th = Math.atan2((b.lat - a.lat) * 111.2, (b.lon - a.lon) * kx(p)), r = coneKm((p.ms - now) / HOUR);
+    head.push(th); left.push(off(p, r, th + Math.PI / 2)); right.push(off(p, r, th - Math.PI / 2)); });
+  const cap = (p, th, r, from, to) => Array.from({ length: 13 }, (_, k) => off(p, r, th + from + (to - from) * k / 12));
+  const n = P.length - 1;
+  return [...left, ...cap(P[n], head[n], coneKm((P[n].ms - now) / HOUR), Math.PI / 2, -Math.PI / 2), ...right.reverse(), ...cap(P[0], head[0], coneKm(0), -Math.PI / 2, -3 * Math.PI / 2)];
+}
+
+function drawTrack(){
+  $("keyName").textContent = island.name;
+  if (!ensureMap()) return;
+  const now = Date.now(), pts = storm ? storm.track.map((p, i) => p && { ...p, ms: storm.t0 + i * HOUR }).filter(Boolean) : [];
+  const here = storm && stormAt(storm, now);
+  drawn.clearLayers(); stormMk = null;
+  const ahead = here ? pts.filter(p => p.ms > now && p.ms <= now + PLAY_HOURS * HOUR) : [], past = here ? pts.filter(p => p.ms <= now) : [];
+  if (here && ahead.length > 2){
+    const fut = [{ ...here, ms: now }, ...ahead];
+    L.polygon(cone(fut, now), { stroke: true, color: "#fff", weight: 1, opacity: .45, fillColor: "#fff", fillOpacity: .16, interactive: false }).addTo(drawn);
+    if (past.length) L.polyline([...past, here].map(ll), { color: "#fff", weight: 2, opacity: .5, interactive: false }).addTo(drawn);
+    L.polyline(fut.map(ll), { color: "#fff", weight: 2.5, dashArray: "1 7", lineCap: "round", interactive: false }).addTo(drawn);
+    for (const p of ahead){ const h = mv(p.ms).getUTCHours(); if (h % 6) continue;
+      L.circleMarker(ll(p), { radius: 4, color: "#fff", weight: 2, fillColor: "#ff453a", fillOpacity: 1, interactive: false }).addTo(drawn);
+      if (h % 12 === 0 && p.ms - now > 3 * HOUR) label(p, "tk", DAYS[mv(p.ms).getUTCDay()].slice(0, 3) + " " + clock(p.ms)).addTo(drawn); }
+    stormMk = L.marker(ll(here), { interactive: false, keyboard: false, zIndexOffset: 1000, icon: L.divIcon({ className: "", iconSize: [48, 48], iconAnchor: [24, 24],
+      html: '<div class="cy"><i></i><svg viewBox="0 0 32 32"><path d="M16 4c6 0 10 4 10 9M16 28c-6 0-10-4-10-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="16" cy="16" r="7.5" fill="#ff453a" stroke="#fff" stroke-width="2.5"/></svg></div>' }) }).addTo(drawn);
+    play.max = Math.floor((ahead[ahead.length - 1].ms - now) / HOUR);
+  } else play.max = 0;
+  L.marker(ll(island), { interactive: false, keyboard: false, zIndexOffset: 500, icon: L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="pin" style="transform:translate(-50%,-50%)"></div><div class="lbl me">${esc(island.name)}</div>` }) }).addTo(drawn);
+
+  const key = (storm ? storm.at : 0) + "|" + !!here;
+  if (key !== fitKey){ fitKey = key;
+    const b = L.latLngBounds([[-0.8, 72.6], [7.1, 73.8]]); if (here) [here, ...ahead.slice(0, 36), ...past.slice(-6)].forEach(p => b.extend(ll(p)));
+    map.invalidateSize(); map.fitBounds(b, { padding: [18, 18], animate: false }); }
+  const sc = $("scrub"); sc.max = play.max; sc.disabled = $("play").disabled = !play.max;
+  $("scrubEnd").textContent = play.max ? DAYS[mv(now + play.max * HOUR).getUTCDay()].slice(0, 3) + " " + clock(Math.round((now + play.max * HOUR) / HOUR) * HOUR) : "";
+  setPlay(Math.min(play.v, play.max));
+}
+
+function setPlay(v){
+  play.v = v; const now = Date.now(), ms = now + v * HOUR, pos = storm && (stormAt(storm, ms) || stormAt(storm, now));
+  $("scrub").value = v;
+  if (!pos || !stormMk){ $("chipT").textContent = storm ? "No storm centre nearby" : "Loading…"; $("chipD").textContent = storm ? "Nothing showing in the forecast right now." : ""; return; }
+  stormMk.setLatLng(ll(pos));
+  const hr = Math.round(ms / HOUR) * HOUR, text = v < .2 ? "Now" : DAYS[mv(hr).getUTCDay()].slice(0, 3) + " " + clock(hr);
+  $("chipT").textContent = text; $("chipD").textContent = `${round10(km(island, pos))} km from ${island.name}`;
+  $("scrub").setAttribute("aria-valuetext", text + ", " + $("chipD").textContent);
+}
+function stopPlay(){ play.on = false; $("icoPlay").style.display = ""; $("icoPause").style.display = "none"; $("play").setAttribute("aria-label", "Play the storm path"); }
+function togglePlay(){
+  if (play.on) return stopPlay(); if (!play.max) return;
+  if (play.v >= play.max - .01) play.v = 0;
+  play.on = true; $("icoPlay").style.display = "none"; $("icoPause").style.display = ""; $("play").setAttribute("aria-label", "Pause");
+  let last = performance.now();
+  const step = t => { if (!play.on) return;
+    const v = Math.min(play.max, play.v + (t - last) / 1000 * play.max / PLAY_SECONDS); last = t; setPlay(v);
+    if (v >= play.max) return stopPlay(); requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+$("play").onclick = togglePlay;
+$("scrub").oninput = e => { stopPlay(); setPlay(+e.target.value); };
 
 /* ---------- state and refresh ---------- */
 const DEFAULT = { name:"Malé", atoll:"Kaafu", lat:4.175, lon:73.509 };
@@ -504,8 +587,6 @@ function closeSheet(){ document.body.classList.remove("open"); document.body.sty
 $("pick").onclick = openSheet; $("done").onclick = closeSheet; $("scrim").onclick = closeSheet; $("q").oninput = onSearch;
 $("list").onclick = e => { const b = e.target.closest(".row"); if (b) { closeSheet(); choose(JSON.parse(b.dataset.p)); window.scrollTo({ top: 0 }); } };
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
-
-let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { try { drawTrack(); } catch {} }, 150); });
 
 /* ---------- go ---------- */
 choose(island);
