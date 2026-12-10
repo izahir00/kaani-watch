@@ -76,14 +76,12 @@ h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;marg
 .meter{height:6px;border-radius:3px;background:var(--track);margin-top:8px;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:3px;background:var(--l2);width:0;transition:width .5s var(--ease)}
 
-/* cameras: all on the page, nearest one large */
+/* cameras: all on the page, all the same size */
 .cams{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+@media (min-width:700px){.cams{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1000px){.cams{grid-template-columns:repeat(5,1fr)}}
 .cam{min-width:0}
-.cam:first-child{grid-column:1/-1}
-@media (min-width:760px){.cams{grid-template-columns:repeat(4,1fr)}.cam:first-child{grid-column:span 2;grid-row:span 2}}
-.cam:not(:first-child) .cap{font-size:.9375rem;flex-direction:column;gap:0}
-.cam:not(:first-child) .fs{width:36px;height:36px;right:6px;bottom:6px}
-.cam:not(:first-child) .msg{font-size:.8125rem}
+.frame .msg{font-size:.8125rem}
 .frame{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#111}
 .frame video{width:100%;height:100%;object-fit:cover;display:block}
 .frame .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:.9375rem;text-align:center;padding:16px}
@@ -91,13 +89,9 @@ h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;marg
 .live{position:absolute;left:12px;top:12px;font-size:.6875rem;font-weight:700;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:4px 9px;border-radius:999px;display:none;align-items:center;gap:6px}
 .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff453a}
 .playing .live{display:flex}.playing .msg{display:none}
-.fs{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:#fff}
-.cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;font-size:1.0625rem;font-weight:600}
+.fs{position:absolute;right:6px;bottom:6px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:#fff}
+.cap{display:flex;flex-direction:column;margin-top:8px;font-size:.9375rem;font-weight:600}
 .cap span{font-size:.875rem;font-weight:400;color:var(--ink2)}
-
-.map{border-radius:var(--r);overflow:hidden;background:var(--card);aspect-ratio:4/5}
-@media (min-width:760px){.map{aspect-ratio:16/9}}
-.map iframe{width:100%;height:100%;border:0;display:block}
 
 footer{margin:44px 0 36px;font-size:.75rem;line-height:1.5;color:var(--ink3)}
 footer p+p{margin-top:8px}
@@ -174,15 +168,9 @@ footer p+p{margin-top:8px}
     <div class="cams" id="cams"></div>
   </section>
 
-  <section aria-labelledby="h-map">
-    <h2 id="h-map">Wind map</h2>
-    <p class="sub">Live wind across the Maldives. The pin is your island.</p>
-    <div class="map"><iframe id="map" title="Live wind map" loading="lazy"></iframe></div>
-  </section>
-
   <footer>
     <p>Follow the Maldives Meteorological Service for official warnings. This page is a guide, not an official forecast. Forecast figures can run lower than what a cyclone delivers close to its centre.</p>
-    <p>Forecast data: Open-Meteo (ECMWF). Storm position is estimated from the forecast model. Cameras: Dhiraagu. Map: Windy. Times are Maldives time.</p>
+    <p>Forecast data: Open-Meteo (ECMWF). Storm position is estimated from the forecast model. Cameras: Dhiraagu. Times are Maldives time.</p>
   </footer>
 </main>
 
@@ -381,7 +369,7 @@ function choose(p){
   $("pickName").textContent = $("place").textContent = p.name; document.title = "Kaani Watch · " + p.name;
   data = store.get(key(p)); document.body.classList.add("loading");
   if (data && Date.now() - data.at < 3 * HOUR) paint(); else data = null;
-  refresh(!data); buildCams(); setMap();
+  refresh(!data); buildCams();
 }
 
 /* ---------- cameras: only the one on screen plays ---------- */
@@ -419,10 +407,6 @@ const watcher = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting && e.intersectionRatio >= .4 && !document.hidden) start(e.target);
   else if (players.has(e.target)) { stop(e.target); e.target.querySelector(".msg").textContent = "Connecting…"; }
 }), { threshold: [0, .4] });
-
-function setMap(){
-  $("map").src = `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=5&overlay=wind&product=ecmwf&level=surface&lat=${island.lat}&lon=${island.lon}&marker=true`;
-}
 
 /* ---------- island picker ---------- */
 let lastFocus = null, searchTimer = 0, searchSeq = 0;
