@@ -15,10 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch forecast grid (keep the last good copy if the fetch fails)
+      - name: Fetch forecast grid and official track (keep the last good copy if a fetch fails)
         run: |
-          mkdir -p data
-          python3 tools/grid.py data/grid.json || { git fetch -q origin gh-pages && git show FETCH_HEAD:data/grid.json > data/grid.json; } || rm -f data/grid.json
+          mkdir -p data old
+          git fetch -q origin gh-pages && git show FETCH_HEAD:data/grid.json > old/grid.json && git show FETCH_HEAD:data/storm.json > old/storm.json || true
+          python3 tools/grid.py data/grid.json || cp old/grid.json data/grid.json || true
+          python3 tools/storm.py data/storm.json old/storm.json || cp old/storm.json data/storm.json || true
+          rm -rf old
       - name: Publish to gh-pages
         run: |
           git config user.name "kaani-watch bot"
