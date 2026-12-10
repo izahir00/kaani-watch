@@ -1,0 +1,29 @@
+name: Refresh storm data
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch forecast grid (keep the last good copy if the fetch fails)
+        run: |
+          mkdir -p data
+          python3 tools/grid.py data/grid.json || { git fetch -q origin gh-pages && git show FETCH_HEAD:data/grid.json > data/grid.json; } || rm -f data/grid.json
+      - name: Publish to gh-pages
+        run: |
+          git config user.name "kaani-watch bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -q -B gh-pages
+          git add -f data || true
+          git commit -qm "Publish with fresh data" || true
+          git push -f origin gh-pages
