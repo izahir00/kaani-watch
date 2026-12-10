@@ -139,6 +139,7 @@ h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;marg
 .cap small{display:block;font-size:.8125rem;font-weight:400;color:var(--ink2)}
 /* YouTube feeds: the player is made taller than its frame so its title bar and controls fall outside the visible area */
 .frame iframe{position:absolute;left:0;top:-60px;width:100%;height:calc(100% + 120px);border:0;pointer-events:none}
+.frame .live,.frame .fs{z-index:2}
 .frame.full{position:fixed;inset:0;z-index:100;aspect-ratio:auto;border-radius:0}
 .togs{display:flex;gap:8px;padding:4px 16px 0}
 .tog{min-height:36px;padding:0 16px;border-radius:999px;background:var(--bg);color:var(--ink2);font-size:.9375rem;font-weight:600;transition:transform .1s ease-out,background .2s ease,color .2s ease}
@@ -342,7 +343,7 @@ async function gridFromApi(){
     ws: time.map((_, h) => pts.map(x => Math.round(x.hourly.wind_speed_10m[h] || 0))), wd: time.map((_, h) => pts.map(x => Math.round(x.hourly.wind_direction_10m[h] || 0))) };
 }
 async function loadGrid(){
-  try { const g = await getJSON("data/grid.json?" + Math.floor(Date.now() / GRID_TTL)); if (g && g.p && Date.now() - g.at < GRID_STALE) return g; } catch {}
+  try { const g = await getJSON("data/grid.json?" + Math.floor(Date.now() / GRID_TTL)); if (g && g.p && g.ws && Date.now() - g.at < GRID_STALE) return g; } catch {}
   if (grid && Date.now() - grid.at < 6 * HOUR) return grid;
   return gridFromApi();
 }
