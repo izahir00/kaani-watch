@@ -434,12 +434,12 @@ function render(p, x){
 const PLAY_HOURS = 48, PLAY_SECONDS = 14;
 let map = null, drawn = null, stormMk = null, fitKey = null, flat = null, rainCv = null;
 const PALETTES = {
-  light: { map: { ocean:[233,240,247], lagoon:[152,216,224], reef:[92,192,204], sand:[246,236,208], land:[84,160,108] },
+  light: { map: { ocean:[233,240,247], lagoon:[126,206,217], reef:[70,180,196], sand:[246,236,208], land:[84,160,108] },
            rain: ["rgba(150,192,255,.5)","rgba(98,152,255,.58)","rgba(52,104,235,.64)","rgba(36,62,190,.7)","rgba(78,38,164,.76)"] },
   dark:  { map: { ocean:[10,20,34], lagoon:[22,96,112], reef:[64,190,200], sand:[214,204,170], land:[110,180,120] },
            rain: ["rgba(40,84,176,.5)","rgba(52,114,224,.6)","rgba(84,152,255,.68)","rgba(146,198,255,.76)","rgba(228,241,255,.84)"] } };
 const palette = () => PALETTES[matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"];
-const RAIN_STEPS = [.4, 1.5, 4, 8, 16];                 // mm an hour: light to very heavy
+const RAIN_STEPS = [1.5, 3, 6, 10, 18];                 // mm an hour: light to very heavy
 function drawRamp(){ $("ramp").innerHTML = palette().rain.map(c => `<i style="background:${c}"></i>`).join(""); }
 function drawRain(){
   if (!map || !rainCv) return;
