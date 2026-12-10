@@ -19,8 +19,10 @@ jobs:
         run: |
           mkdir -p data old
           git fetch -q origin gh-pages && git show FETCH_HEAD:data/grid.json > old/grid.json && git show FETCH_HEAD:data/storm.json > old/storm.json || true
+          git show FETCH_HEAD:data/alerts.json > old/alerts.json || true
           python3 tools/grid.py data/grid.json || cp old/grid.json data/grid.json || true
           python3 tools/storm.py data/storm.json old/storm.json || cp old/storm.json data/storm.json || true
+          python3 tools/alerts.py data/alerts.json || cp old/alerts.json data/alerts.json || true
           rm -rf old
       - name: Publish to gh-pages
         run: |

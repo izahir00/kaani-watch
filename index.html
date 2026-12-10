@@ -42,6 +42,19 @@ a{color:var(--accent);text-decoration:none}
 .pick:active,.pill:active,.btn:active,.row:active{transform:scale(.97);opacity:.8}
 .pick,.pill,.btn{transition:transform .1s ease-out,opacity .1s ease-out}
 
+/* official alert, in the Met Service's own colour */
+.alert{margin-top:20px;border-radius:var(--r);padding:20px;background:var(--card);color:#1d1d1f;display:none}
+.alert.on{display:block}
+.alert[data-level=white]{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.alert[data-level=yellow]{background:#f6c443}
+.alert[data-level=orange]{background:#ff9f2e}
+.alert[data-level=red]{background:#e5352b;color:#fff}
+.alert .top{display:flex;align-items:center;gap:10px}
+.alert svg{flex:none}
+.alert h2{font-size:1.25rem;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+.alert p{font-size:1.0625rem;line-height:1.4;margin-top:10px}
+.alert .meta{font-size:.875rem;opacity:.8;margin-top:10px}
+.alert a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:inherit;font-weight:600;font-size:.9375rem;text-decoration:underline;text-underline-offset:3px}
 /* hero */
 .hero{padding:44px 0 28px;text-align:center}
 .eyebrow{font-size:.9375rem;font-weight:600;color:var(--ink2);margin-bottom:10px;display:flex;justify-content:center;align-items:center;gap:8px}
@@ -182,11 +195,17 @@ footer p+p{margin-top:8px}
 </div></div>
 
 <main class="wrap">
+  <div class="alert" id="alert" role="region" aria-label="Official weather alert">
+    <div class="top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c7 0 11 4 11 9M16 29C9 29 5 25 5 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="3.6"/></svg><h2 id="alertH"></h2></div>
+    <p id="alertP"></p>
+    <div class="meta" id="alertM"></div>
+    <a id="alertA" href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service ↗</a>
+  </div>
   <div class="hero">
     <div class="eyebrow"><i class="dot" id="dot"></i><span id="place">Malé</span></div>
     <h1 class="fade" id="headline">Checking the forecast…</h1>
     <p class="lede fade" id="lede">&nbsp;</p>
-    <div class="actions">
+    <div class="actions" id="actions">
       <a class="pill" href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Official alert ↗</a>
     </div>
     <p class="stamp" id="stamp" aria-live="polite"></p>
@@ -243,7 +262,7 @@ footer p+p{margin-top:8px}
   </section>
 
   <footer>
-    <p>Follow the Maldives Meteorological Service for official warnings. This page is a guide, not an official forecast. Forecast figures can run lower than what a cyclone delivers close to its centre.</p>
+    <p>The alert at the top is the Maldives Meteorological Service's own, checked every 30 minutes; follow them for official warnings. The rest of this page is a guide, not an official forecast. Forecast figures can run lower than what a cyclone delivers close to its centre.</p>
     <p>Forecast data: Open-Meteo (ECMWF). Storm track: JTWC and IMD when available, otherwise estimated from the forecast model. Wind and rain are from the forecast model; the dashed area uses typical forecast error. Cameras: Dhiraagu, Fuvahmulah City Council, Manhattan Grand Hotel, SAR Link. Map drawn from Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016). Times are Maldives time.</p>
   </footer>
 </main>
@@ -676,6 +695,22 @@ function togglePlay(){
 $("play").onclick = togglePlay;
 $("scrub").oninput = e => { stopPlay(); setPlay(+e.target.value); };
 
+/* ---------- official Met Service alert ---------- */
+const RANK = { red: 3, orange: 2, yellow: 1, white: 0 };
+let alertsData = store.get("kaani.alerts");
+function drawAlert(){
+  const now = Date.now(), ok = alertsData && now - alertsData.at < 3 * HOUR;       // an old copy must never look like a current alert
+  const live = ok ? alertsData.alerts.filter(a => a.expires > now) : [];
+  live.sort((a, b) => (/cyclone/i.test(b.headline + b.event) - /cyclone/i.test(a.headline + a.event)) || RANK[b.level] - RANK[a.level] || b.issued - a.issued);
+  const a = live[0], box = $("alert");
+  box.classList.toggle("on", !!a); $("actions").style.display = a ? "none" : "";
+  if (!a) return;
+  box.dataset.level = a.level; $("alertH").textContent = a.headline || a.event || "Weather alert"; $("alertP").textContent = a.description;
+  $("alertM").textContent = [`Effective until ${clock(a.expires)} ${dayName(a.expires)}`, a.area && `Affected area: ${a.area}`, live.length > 1 && `${live.length - 1} more alert${live.length > 2 ? "s" : ""} in force`].filter(Boolean).join(" · ");
+  $("alertA").href = /^https?:\/\//.test(a.link || "") ? a.link : "https://www.meteorology.gov.mv/";
+}
+async function loadAlerts(){ try { const d = await getJSON("data/alerts.json?" + Math.floor(Date.now() / (10 * 60e3))); if (d && d.alerts) { alertsData = d; store.set("kaani.alerts", d); } } catch {} drawAlert(); }
+
 /* ---------- state and refresh ---------- */
 const DEFAULT = { name:"Malé", atoll:"Kaafu", lat:4.175, lon:73.509 };
 let island = store.get("kaani.island") || DEFAULT, data = null, grid = store.get("kaani.grid"), official = store.get("kaani.official"), storm = null, busy = false;
@@ -685,13 +720,14 @@ let gridChecked = 0;
 const key = p => `kaani.fc.${p.lat},${p.lon}`;
 
 function paint(){ try { drawTrack(); } catch (e) { console.error(e); }
+  try { drawAlert(); } catch (e) { console.error(e); }
   if (!data) return;
   try { render(island, summarise(island, data, storm)); document.body.classList.remove("loading");
     $("stamp").textContent = "Updated " + clock(data.at) + ". Refreshes by itself."; }
   catch (e) { console.error(e); } }
 
 async function refresh(force){
-  if (busy) return; busy = true;
+  if (busy) return; busy = true; loadAlerts();
   try {
     const jobs = [];
     if (force || !data || Date.now() - data.at > ISLAND_TTL)
