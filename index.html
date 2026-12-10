@@ -752,7 +752,7 @@ $("scrub").oninput = e => { stopPlay(); setPlay(+e.target.value); };
 /* ---------- official Met Service alert ---------- */
 const RANK = { red: 3, orange: 2, yellow: 1, white: 0 };
 let alertsData = store.get("kaani.alerts");
-const isCyclone = a => /cyclone/i.test((a.headline || "") + " " + (a.event || ""));
+const isCyclone = a => /cyclon/i.test((a.headline || "") + " " + (a.event || "") + " " + (a.description || ""));
 function cycloneLive(){ const now = Date.now(); return !!(alertsData && now - alertsData.at < 3 * HOUR && alertsData.alerts.some(a => a.expires > now && isCyclone(a))); }
 function drawAlert(){
   const now = Date.now(), fresh = alertsData && now - alertsData.at < 3 * HOUR;       // an old copy must never look like a current alert
