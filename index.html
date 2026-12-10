@@ -261,7 +261,7 @@ footer p+p{margin-top:8px}
 
   <footer>
     <p>The alert at the top is the Maldives Meteorological Service's own, checked every 30 minutes; follow them for official warnings. The rest of this page is a guide, not an official forecast. Forecast figures can run lower than what a cyclone delivers close to its centre.</p>
-    <p>Forecast data: Open-Meteo (ECMWF). Storm track: JTWC and IMD when available, otherwise estimated from the forecast model. Wind and rain are from the forecast model; the dashed area uses typical forecast error. Cameras: Dhiraagu, Fuvahmulah City Council, Manhattan Grand Hotel, SAR Link. Map drawn from Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016). Times are Maldives time.</p>
+    <p>Forecast data: Open-Meteo (ECMWF). Storm track: JTWC and IMD when available, otherwise estimated from the forecast model. Wind and rain are from the forecast model; the dashed area uses typical forecast error. Cameras: Dhiraagu, Fuvahmulah City Council, Manhattan Grand Hotel, SAR Link. Map drawn from imagery by Esri, Maxar and Earthstar Geographics, and Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2016). Times are Maldives time.</p>
   </footer>
 </main>
 
@@ -577,27 +577,63 @@ function ensureMap(){
   if (map) return true; if (!window.L) return false;
   map = L.map("track", { gestureHandling: true, minZoom: 5, maxZoom: 12, zoomSnap: .5, maxBounds: [[-14, 52], [20, 94]], maxBoundsViscosity: .8 });
   map.attributionControl.setPrefix(false); map.zoomControl.setPosition("topright");
-  // The base map is drawn here: each satellite tile is reduced to flat ocean, lagoon, reef, sand and island colours.
+  // The base map is drawn here: satellite tiles are reduced to flat ocean, lagoon, reef, sand and island colours.
+  // Inside the Maldives the source is Esri imagery read at zoom 9 or closer (its wider views use a different, tinted
+  // picture); everywhere else it is Sentinel-2 cloudless, which is clean over open sea but has gaps in the far north.
+  const MV = { s: -0.95, n: 7.25, w: 72.45, e: 74.05 }, classCache = new Map();
+  const tLon = (x, z) => x / 2 ** z * 360 - 180, tLat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
+  const pixels = url => new Promise(res => { const img = new Image(); img.crossOrigin = "anonymous";
+    img.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d", { willReadFrequently: true });
+      x.filter = "blur(0.7px)"; x.drawImage(img, 0, 0); res(x.getImageData(0, 0, 256, 256).data); } catch { res(null); } };
+    img.onerror = () => res(null); img.src = url; });
+  // 0 ocean, 1 lagoon, 2 reef, 3 sand, 4 island. Lagoon water is turquoise (little red); grey haze and cloud are not.
+  function classify(d, esri){
+    const cls = new Uint8Array(65536); if (!d) return cls;
+    const lag = esri ? 66 : 58, reef = esri ? 105 : 92, dl = esri ? 20 : 18, dr = esri ? 22 : 18, top = esri ? 150 : 140, bright = esri ? 150 : 140;
+    for (let i = 0, k = 0; i < 65536; i++, k += 4){ const r = d[k], g = d[k + 1], b = d[k + 2];
+      cls[i] = g > b + 8 && g > 40 && g < top ? 4 : r > bright && g > 150 ? 3 : g >= reef && g - r >= dr ? 2 : g >= lag && g - r >= dl ? 1 : 0; }
+    const out = new Uint8Array(cls);
+    for (let y = 0; y < 256; y++) for (let xx = 0; xx < 256; xx++){ const i = y * 256 + xx, c0 = cls[i]; if (!c0) continue;
+      const R = c0 === 3 ? 4 : 1; let n = 0;       // bright patches must sit beside a reef or island; lone specks are dropped
+      for (let v = Math.max(0, y - R); v <= Math.min(255, y + R); v++) for (let u = Math.max(0, xx - R); u <= Math.min(255, xx + R); u++){
+        const cc = cls[v * 256 + u]; if (c0 === 3 ? cc && cc !== 3 : cc) n++; }
+      if (n < 4) out[i] = 0; }
+    return out;
+  }
+  const classed = (z, x, y, esri) => { const key = (esri ? "e" : "s") + z + "/" + x + "/" + y;
+    if (!classCache.has(key)) classCache.set(key, pixels(esri ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`
+      : `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`).then(d => classify(d, esri)));
+    return classCache.get(key); };
+  async function tileClasses(z, x, y){
+    const w = tLon(x, z), e = tLon(x + 1, z), n = tLat(y, z), s0 = tLat(y + 1, z);
+    const base = new Uint8Array(await classed(z, x, y, false));
+    if (e < MV.w || w > MV.e || n < MV.s || s0 > MV.n) return base;
+    // Clear the Maldives box, then fill it from Esri tiles.
+    const my = lat => { const q = Math.sin(lat * Math.PI / 180); return .5 - Math.log((1 + q) / (1 - q)) / (4 * Math.PI); };
+    const px0 = Math.max(0, Math.floor(((MV.w + 180) / 360 * 2 ** z - x) * 256)), px1 = Math.min(256, Math.ceil(((MV.e + 180) / 360 * 2 ** z - x) * 256));
+    const py0 = Math.max(0, Math.floor((my(MV.n) * 2 ** z - y) * 256)), py1 = Math.min(256, Math.ceil((my(MV.s) * 2 ** z - y) * 256));
+    for (let v = py0; v < py1; v++) base.fill(0, v * 256 + px0, v * 256 + px1);
+    if (z >= 9){ const c = await classed(z, x, y, true); for (let v = py0; v < py1; v++) for (let u = px0; u < px1; u++) base[v * 256 + u] = c[v * 256 + u]; return base; }
+    const k = 2 ** (9 - z), jobs = [];                 // one map pixel covers k x k pixels of the closer picture
+    for (let cy = 0; cy < k; cy++) for (let cx = 0; cx < k; cx++){
+      const X = x * k + cx, Y = y * k + cy; if (tLon(X + 1, 9) < MV.w || tLon(X, 9) > MV.e || tLat(Y, 9) < MV.s || tLat(Y + 1, 9) > MV.n) continue;
+      jobs.push(classed(9, X, Y, true).then(c => { const size = 256 / k;
+        for (let bv = 0; bv < size; bv++) for (let bu = 0; bu < size; bu++){
+          const u = cx * size + bu, v = cy * size + bv; if (u < px0 || u >= px1 || v < py0 || v >= py1) continue;
+          let water = 0, reefN = 0, land = 0;
+          for (let dv = 0; dv < k; dv++) for (let du = 0; du < k; du++){ const q = c[(bv * k + dv) * 256 + bu * k + du]; if (q === 1) water++; else if (q === 2 || q === 3) reefN++; else if (q === 4) land++; }
+          const any = water + reefN + land;
+          base[v * 256 + u] = any < Math.max(2, k * k * .05) ? 0 : land >= k * k * .3 ? 4 : reefN >= water ? 2 : 1; } }));
+    }
+    await Promise.all(jobs); return base;
+  }
   const Flat = L.GridLayer.extend({ createTile(coords, done){
-    const c = document.createElement("canvas"); c.width = c.height = 256; const img = new Image(); img.crossOrigin = "anonymous";
-    img.onload = () => { try {
-      const x = c.getContext("2d", { willReadFrequently: true }); x.filter = "blur(0.7px)"; x.drawImage(img, 0, 0); x.filter = "none";
-      const im = x.getImageData(0, 0, 256, 256), d = im.data, P = palette().map, cls = new Uint8Array(65536);
-      // 0 ocean, 1 lagoon, 2 reef, 3 sand, 4 island. Lagoon water is turquoise (little red); grey haze and cloud are not.
-      for (let i = 0, k = 0; i < 65536; i++, k += 4){ const r = d[k], g = d[k + 1], b = d[k + 2];
-        cls[i] = g > b + 8 && g > 40 && g < 140 ? 4 : r > 140 && g > 150 ? 3 : g - r < 18 ? 0 : g >= 92 ? 2 : g >= 58 ? 1 : 0; }
-      const out = new Uint8Array(cls);
-      for (let y = 0; y < 256; y++) for (let xx = 0; xx < 256; xx++){ const i = y * 256 + xx, c0 = cls[i]; if (!c0) continue;
-        const R = c0 === 3 ? 4 : 1; let n = 0;      // bright patches must sit beside a reef or island; lone specks are dropped
-        for (let v = Math.max(0, y - R); v <= Math.min(255, y + R); v++) for (let u = Math.max(0, xx - R); u <= Math.min(255, xx + R); u++){
-          const cc = cls[v * 256 + u]; if (c0 === 3 ? cc && cc !== 3 : cc) n++; }
-        if (c0 === 3 ? n < 4 : n < 4) out[i] = 0; }
-      const cols = [P.ocean, P.lagoon, P.reef, P.sand, P.land];
-      for (let i = 0, k = 0; i < 65536; i++, k += 4){ const p = cols[out[i]]; d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; }
-      x.putImageData(im, 0, 0); } catch {} done(null, c); };
-    img.onerror = () => done(null, c);
-    img.src = `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${coords.z}/${coords.y}/${coords.x}.jpg`; return c; } });
-  flat = new Flat({ maxZoom: 12, attribution: 'Map from <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX' }).addTo(map);
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    tileClasses(coords.z, coords.x, coords.y).then(cls => { const x = c.getContext("2d"), im = x.createImageData(256, 256), d = im.data, P = palette().map, cols = [P.ocean, P.lagoon, P.reef, P.sand, P.land];
+      for (let i = 0, k = 0; i < 65536; i++, k += 4){ const p = cols[cls[i]]; d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255; }
+      x.putImageData(im, 0, 0); done(null, c); }).catch(() => done(null, c));
+    return c; } });
+  flat = new Flat({ maxZoom: 12, attribution: 'Map drawn from Esri, Maxar, Earthstar Geographics and <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX' }).addTo(map);
   map.createPane("rain").style.zIndex = 350; map.createPane("wind").style.zIndex = 360;
   map.getPane("rain").style.pointerEvents = map.getPane("wind").style.pointerEvents = "none";
   rainCv = L.DomUtil.create("canvas", "", map.getPane("rain")); rainCv.id = "rain";
