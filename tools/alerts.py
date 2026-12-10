@@ -27,7 +27,7 @@ def parse(xml, url):
     info = next((i for i in infos if fields(i).get("language", "").startswith("en")), infos[0])
     f = fields(info)
     sent = to_ms(top.get("sent")); expires = to_ms(f.get("expires")) or ((sent or 0) + 24 * 3600000)
-    if expires < time.time() * 1000: return None
+    if expires < time.time() * 1000 - 12 * 3600000: return None      # keep just-ended alerts so the page can say when the last one ended
     headline = f.get("headline", "")
     m = re.search(r"\b(red|orange|yellow|white)\b", (headline + " " + f.get("event", "")).lower())
     areas = [ (c.text or "").strip() for a in info if strip(a.tag) == "area" for c in a if strip(c.tag) == "areaDesc" ]

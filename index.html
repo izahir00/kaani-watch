@@ -16,13 +16,13 @@
 :root{
   --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --ink2:#6e6e73; --ink3:#86868b; --line:rgba(0,0,0,.08);
   --accent:#0071e3; --bar:rgba(245,245,247,.72); --track:#e8e8ed;
-  --l0:#34c759; --l1:#f5b400; --l2:#ff9500; --l3:#ff3b30;
+  --l0:#34c759; --l1:#f5b400; --l2:#ff7a00; --l3:#e0281e;
   --r:22px; --mapbg:#e9f0f7; --ease:cubic-bezier(.32,.72,0,1);
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#000; --card:#1c1c1e; --ink:#f5f5f7; --ink2:#a1a1a6; --ink3:#86868b; --line:rgba(255,255,255,.12);
   --accent:#2997ff; --bar:rgba(0,0,0,.72); --track:#2c2c2e;
-  --l0:#30d158; --l1:#ffd60a; --l2:#ff9f0a; --l3:#ff453a; --mapbg:#0a1422;
+  --l0:#30d158; --l1:#ffd60a; --l2:#ff8a1f; --l3:#ff453a; --mapbg:#0a1422;
 }}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
@@ -58,12 +58,12 @@ a{color:var(--accent);text-decoration:none}
 /* hero */
 .hero{padding:44px 0 28px;text-align:center}
 .eyebrow{font-size:.9375rem;font-weight:600;color:var(--ink2);margin-bottom:10px;display:flex;justify-content:center;align-items:center;gap:8px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--ink3)}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--ink3)}
 h1{font-size:clamp(2.25rem,8.5vw,4rem);line-height:1.06;letter-spacing:-.025em;font-weight:700;text-wrap:balance;max-width:16ch;margin:0 auto}
 .lede{font-size:clamp(1.0625rem,2.6vw,1.3125rem);line-height:1.4;color:var(--ink2);max-width:34ch;margin:16px auto 0;text-wrap:pretty}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--accent);color:#fff;font-size:1.0625rem}
-.stamp{font-size:.8125rem;color:var(--ink3);margin-top:16px;min-height:1.2em}
+.stamp{font-size:.8125rem;color:var(--ink2);margin-top:16px;min-height:1.2em}
 
 /* sections */
 section{margin-top:44px}
@@ -80,9 +80,9 @@ h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;marg
 .tile .n{font-size:.875rem;color:var(--ink2);margin-top:4px}
 
 /* 24 hour chart */
-.chart{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:132px;align-items:end;margin-top:6px}
+.chart{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:140px;align-items:end;margin-top:6px}
 .chart i{display:block;border-radius:4px 4px 2px 2px;background:var(--track);min-height:4px}
-.ticks{display:grid;grid-template-columns:repeat(4,1fr);font-size:.75rem;color:var(--ink3);margin-top:8px}
+.ticks{display:grid;grid-template-columns:repeat(4,1fr);font-size:.8125rem;color:var(--ink2);margin-top:8px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8125rem;color:var(--ink2);margin-top:14px}
 .legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .gale{display:flex;align-items:center;gap:14px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
@@ -159,7 +159,14 @@ h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;marg
 .tog[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .tog:active{transform:scale(.96)}
 .srcline{font-size:.8125rem;color:var(--ink2);padding:0 16px 16px}
-footer{margin:44px 0 36px;font-size:.75rem;line-height:1.5;color:var(--ink3)}
+footer{margin:44px 0 36px;font-size:.8125rem;line-height:1.5;color:var(--ink2)}
+.note{font-size:.875rem;color:var(--ink2);margin-top:12px;text-align:center}
+.more{display:block;margin:18px auto 0;min-height:44px;padding:0 22px;border-radius:999px;background:var(--card);color:var(--accent);font-size:1.0625rem;font-weight:600;transition:transform .1s ease-out,opacity .1s ease-out}
+.more:active{transform:scale(.97);opacity:.8}
+.chart i{position:relative}
+.chart i b{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font:600 .75rem/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--ink);white-space:nowrap}
+.alert[data-level=ended]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.alert[data-level=ended] h2{text-transform:none}
 footer p+p{margin-top:8px}
 
 /* island picker sheet */
@@ -211,10 +218,12 @@ footer p+p{margin-top:8px}
 
   <div class="tiles fade" id="tiles">
     <div class="tile"><div class="k">Wind now</div><div class="v" id="t1">–</div><div class="n" id="n1">&nbsp;</div></div>
-    <div class="tile"><div class="k">Strongest gusts</div><div class="v" id="t2">–</div><div class="n" id="n2">&nbsp;</div></div>
+    <div class="tile"><div class="k">Strongest gusts, next 24 hours</div><div class="v" id="t2">–</div><div class="n" id="n2">&nbsp;</div></div>
     <div class="tile"><div class="k">Rain, next 24 hours</div><div class="v" id="t3">–</div><div class="n" id="n3">&nbsp;</div></div>
-    <div class="tile"><div class="k">Open-sea waves</div><div class="v" id="t4">–</div><div class="n" id="n4">&nbsp;</div></div>
+    <div class="tile"><div class="k">Waves at sea</div><div class="v" id="t4">–</div><div class="n" id="n4">&nbsp;</div></div>
   </div>
+
+  <p class="note">Island figures are a model estimate and can read low near a cyclone.</p>
 
   <section aria-labelledby="h-next">
     <h2 id="h-next">Next 24 hours</h2>
@@ -223,19 +232,16 @@ footer p+p{margin-top:8px}
       <div class="chart" id="chart" role="img" aria-label="Hourly wind gusts"></div>
       <div class="ticks" id="ticks"></div>
       <div class="legend">
-        <span><b style="background:var(--l0)"></b>Calm</span><span><b style="background:var(--l1)"></b>Windy</span><span><b style="background:var(--l2)"></b>Very strong</span><span><b style="background:var(--l3)"></b>Dangerous</span>
-      </div>
-      <div class="gale">
-        <div class="pct" id="galePct">–</div>
-        <div style="flex:1"><div class="t">Chance of gale-force wind in the next 24 hours</div><div class="meter"><i id="galeBar"></i></div></div>
+        <span><b style="background:var(--l0)"></b>Light</span><span><b style="background:var(--l1)"></b>Windy</span><span><b style="background:var(--l2)"></b>Very strong</span><span><b style="background:var(--l3)"></b>Dangerous</span>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="h-cams">
     <h2 id="h-cams">Live cameras</h2>
-    <p class="sub">Nearest to you first.</p>
+    <p class="sub" id="camsSub">Nearest first.</p>
     <div class="cams" id="cams"></div>
+    <button class="more" id="camsMore" hidden></button>
   </section>
 
   <section aria-labelledby="h-path">
@@ -254,7 +260,7 @@ footer p+p{margin-top:8px}
         <div class="scrub"><input id="scrub" type="range" min="0" max="48" step="0.25" value="0" aria-label="Time along the storm path" disabled><div><span>Now</span><span id="scrubEnd"></span></div></div>
       </div>
       <div class="togs"><button class="tog" id="togWind" aria-pressed="true">Wind</button><button class="tog" id="togRain" aria-pressed="true">Rain</button></div>
-      <div class="key"><span><b style="background:#ff453a"></b>Storm centre</span><span><u></u>Expected path</span><span><em></em>Where it could go</span><span id="keyGale" hidden><b style="background:#ff9500"></b>Gale-force winds</span><span><b style="background:var(--accent)"></b><span id="keyName">Your island</span></span><span><span class="ramp" id="rampW"></span>Wind, light to gale</span><span><span class="ramp" id="ramp"></span>Rain, light to heavy</span></div>
+      <div class="key"><span><b style="background:#ff453a"></b>Storm centre</span><span><u></u>Expected path</span><span><em></em>Where it could go</span><span id="keyGale" hidden><b style="background:#ff9500"></b>Gale-force winds</span><span><b style="background:var(--accent)"></b><span id="keyName">Your island</span></span><span id="keyWind"><span class="ramp" id="rampW"></span>Wind, light to gale</span><span id="keyRain"><span class="ramp" id="ramp"></span>Rain, light to heavy</span></div>
       <div class="srcline" id="srcline"></div>
     </div>
   </section>
@@ -324,10 +330,11 @@ const rad = d => d * Math.PI / 180;
 function km(a, b){ const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
   const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon/2)**2;
   return 12742 * Math.asin(Math.sqrt(h)); }
-const COMPASS = ["north","north-northeast","northeast","east-northeast","east","east-southeast","southeast","south-southeast","south","south-southwest","southwest","west-southwest","west","west-northwest","northwest","north-northwest"];
-function direction(from, to){ const y = Math.sin(rad(to.lon - from.lon)) * Math.cos(rad(to.lat));
+const COMPASS = ["north","north-east","east","south-east","south","south-west","west","north-west"];
+function bearing(from, to){ const y = Math.sin(rad(to.lon - from.lon)) * Math.cos(rad(to.lat));
   const x = Math.cos(rad(from.lat)) * Math.sin(rad(to.lat)) - Math.sin(rad(from.lat)) * Math.cos(rad(to.lat)) * Math.cos(rad(to.lon - from.lon));
-  return COMPASS[Math.round(((Math.atan2(y, x) * 180 / Math.PI + 360) % 360) / 22.5) % 16]; }
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }                    // degrees clockwise from north
+const direction = (from, to) => COMPASS[Math.round(bearing(from, to) / 45) % 8];
 const round10 = n => Math.max(10, Math.round(n / 10) * 10);
 
 /* ---------- data ---------- */
@@ -339,7 +346,7 @@ async function loadIsland(p){
   const [fc, sea, ens] = await Promise.all([
     getJSON(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,precipitation&current=wind_speed_10m,wind_gusts_10m&forecast_days=3${TZ}`),
     getJSON(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height&forecast_days=3${TZ}`).catch(() => null),
-    getJSON(`https://ensemble-api.open-meteo.com/v1/ensemble?${q}&hourly=wind_speed_10m&models=ecmwf_ifs025&forecast_days=3${TZ}`).catch(() => null),
+    null,
   ]);
   return { at: Date.now(), fc, sea, ens };
 }
@@ -446,11 +453,6 @@ function summarise(p, d, storm){
   let wave = null, waveAt = null;
   if (d.sea && d.sea.hourly) { const w = win(d.sea.hourly.wave_height).filter(v => v != null);
     if (w.length){ wave = Math.max(...w); waveAt = t[i0 + win(d.sea.hourly.wave_height).indexOf(wave)]; } }
-  let gale = null;
-  if (d.ens && d.ens.hourly){ const m = Object.keys(d.ens.hourly).filter(k => k.startsWith("wind_speed_10m"));
-    const et = d.ens.hourly.time.map(toEpoch); let e0 = et.findIndex(x => x + HOUR > now); if (e0 < 0) e0 = 0;
-    if (m.length) gale = Math.round(100 * m.filter(k => d.ens.hourly[k].slice(e0, e0 + 24).some(v => v >= 62)).length / m.length); }
-
   // Storm: where it is now, and when it passes closest.
   let s = null;
   if (storm){ const here = stormAt(storm, now);
@@ -458,25 +460,43 @@ function summarise(p, d, storm){
       for (let i = 0; i < storm.track.length; i++){ const ms = storm.t0 + i * HOUR; if (ms <= now || !storm.track[i]) continue;
         const dd = km(p, storm.track[i]); if (dd < best.d) best = { d: dd, at: ms, pos: storm.track[i] }; }
       const soon = stormAt(storm, now + 3 * HOUR);
-      s = { dist: km(p, here), dir: direction(p, here), closing: best.at > now + HOUR, away: soon ? km(p, soon) > km(p, here) + 5 : false, best };
+      s = { dist: km(p, here), dir: direction(p, here), w: here.w, closing: best.at > now + 1.5 * HOUR, away: soon ? km(p, soon) > km(p, here) + 5 : false, best };
     } }
+  // Level: the forecast gusts, raised when the storm itself is close, inside its official gale area, or under a live cyclone alert.
+  const cyc = cycloneLive(), near = s ? Math.min(s.dist, s.closing ? s.best.d : s.dist) : Infinity;
   let lv = level(peak);
-  if (s && s.closing && s.best.d < 80) lv = 3; else if (s && s.closing && s.best.d < 160) lv = Math.max(lv, 2);
-  return { i0, t, gusts, peak, peakAt, rain, wave, waveAt, gale, s, lv, cur: d.fc.current };
+  if (near < 80) lv = 3; else if (near < 160 || insideGale(p)) lv = Math.max(lv, 2);
+  const boosted = lv > level(peak);
+  let startAt = null; const si = gusts.findIndex(g => level(g) >= Math.max(1, level(peak)));
+  if (si >= 0) startAt = t[i0 + si];
+  return { i0, t, gusts, peak, peakAt, rain, wave, waveAt, s, lv, cyc, boosted, startAt, cur: d.fc.current };
 }
+// Is this island inside the official gale-force wind area at any point in the next day and a half?
+function insideGale(p){
+  if (!storm || !storm.radii || !storm.radii.length) return false;
+  for (let h = 0; h <= 36; h++){ const ms = Date.now() + h * HOUR, pos = stormAt(storm, ms), q = galeAt(storm, ms); if (!pos || !q) continue;
+    if (km(p, pos) <= [q.ne, q.se, q.sw, q.nw][Math.floor(bearing(pos, p) / 90) % 4]) return true; }
+  return false;
+}
+const fromTime = ms => clock(ms) + (dayDiff(ms) === 0 ? "" : dayDiff(ms) === 1 ? " tomorrow" : " " + DAYS[mv(ms).getUTCDay()]);
 
 function render(p, x){
   const label = ["Settled for now.", "Windy", "Very strong winds", "Dangerous winds"][x.lv];
-  const at = x.s && x.s.closing && x.lv >= 2 && level(x.peak) < x.lv ? x.s.best.at : x.peakAt, pod = partOfDay(at);
-  $("headline").textContent = x.lv === 0 ? label : pod === "now" ? label + " now." : label + " " + pod + ".";
-  $("dot").style.background = LCOL[x.lv];
+  let head;
+  if (x.lv === 0) head = x.cyc ? "Cyclone nearby." : label;                    // never "settled" under a live cyclone alert
+  else if (x.boosted) { const pod = partOfDay(x.s && x.s.closing ? x.s.best.at : Date.now()); head = pod === "now" ? label + " now." : label + " " + pod + "."; }
+  else head = x.startAt == null || x.startAt - Date.now() < HOUR ? label + " now." : `${label} from ${fromTime(x.startAt)}.`;
+  $("headline").textContent = head;
+  $("dot").style.background = LCOL[x.lv === 0 && x.cyc ? 1 : x.lv];
 
   let lede;
-  if (!x.s) lede = "No storm centre is showing near the Maldives in the forecast right now.";
+  if (!x.s) lede = x.cyc ? "A cyclone alert is in force. Follow the Met Service alert above for the storm's position." : "No storm centre is showing near the Maldives in the forecast right now.";
   else {
-    lede = `The storm centre is about ${round10(x.s.dist)} km ${x.s.dir} of ${p.name}`;
-    if (x.s.closing) lede += ` and getting closer. It should pass nearest around ${when(x.s.best.at)}, about ${round10(x.s.best.d)} km away.`;
-    else lede += x.s.away ? " and moving away." : ".";
+    lede = `${storm && storm.official ? "Cyclone Kaani" : "The storm centre"} is about ${round10(x.s.dist)} km ${x.s.dir} of ${p.name}`;
+    if (x.s.w) lede += `, with winds near its centre of about ${Math.round(x.s.w / 5) * 5} km/h`;
+    if (x.s.closing) lede += `. Closest around ${when(x.s.best.at)}, about ${round10(x.s.best.d)} km away.`;
+    else lede += x.s.away ? ". It is moving away." : ". It is at its closest now.";
+    if (x.s.w && x.s.w >= 62) lede += " Strong winds reach well beyond the centre.";
   }
   $("lede").textContent = lede;
 
@@ -485,13 +505,13 @@ function render(p, x){
   $("t2").innerHTML = unit(Math.round(x.peak), "km/h"); $("n2").textContent = when(x.peakAt) === "now" ? "Right now" : "Around " + when(x.peakAt);
   $("t3").innerHTML = unit(Math.round(x.rain), "mm"); $("n3").textContent = x.rain < 10 ? "Light" : x.rain < 50 ? "Moderate" : x.rain < 100 ? "Heavy" : "Very heavy";
   if (x.wave == null){ $("t4").textContent = "–"; $("n4").textContent = "Not available here"; }
-  else { $("t4").innerHTML = unit(x.wave.toFixed(1), "m"); $("n4").textContent = (x.wave < 1.25 ? "Slight" : x.wave < 2.5 ? "Moderate" : x.wave < 4 ? "Rough" : "Very rough") + ", peak " + when(x.waveAt); }
+  else { $("t4").innerHTML = unit(x.wave.toFixed(1), "m"); $("n4").textContent = (x.wave < 1 ? "Calm" : x.wave < 2 ? "Choppy" : x.wave < 3 ? "Rough" : "Very rough") + ", peak " + when(x.waveAt); }
 
   const top = Math.max(100, x.peak);
-  $("chart").innerHTML = x.gusts.map(g => `<i style="height:${Math.max(4, g / top * 100)}%;background:${LCOL[level(g)]}"></i>`).join("");
+  const pk = x.gusts.indexOf(x.peak);                                         // the tallest bar carries its number
+  $("chart").innerHTML = x.gusts.map((g, i) => `<i style="height:${Math.max(4, g / top * 84)}%;background:${LCOL[level(g)]}">${i === pk ? `<b>${Math.round(g)} km/h</b>` : ""}</i>`).join("");
   $("chart").setAttribute("aria-label", `Hourly wind gusts for the next 24 hours, peaking at ${Math.round(x.peak)} kilometres per hour ${when(x.peakAt)}`);
   $("ticks").innerHTML = [0, 6, 12, 18].map(k => `<span>${k ? clock(x.t[x.i0 + k]) : "Now"}</span>`).join("");
-  $("galePct").textContent = x.gale == null ? "–" : x.gale + "%"; $("galeBar").style.width = (x.gale || 0) + "%";
 }
 
 /* ---------- storm path: real islands and atolls, with a play control ---------- */
@@ -642,7 +662,7 @@ function ensureMap(){
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { flat.redraw(); redrawFields(); drawRamp(); });
   new IntersectionObserver(es => { mapSeen = es[0].isIntersecting; kickWind(); }).observe(map.getContainer());
   document.addEventListener("visibilitychange", kickWind);
-  const tog = (id, key) => { $(id).onclick = () => { show[key] = !show[key]; $(id).setAttribute("aria-pressed", show[key]); redrawFields(); }; };
+  const tog = (id, key) => { $(id).onclick = () => { show[key] = !show[key]; $(id).setAttribute("aria-pressed", show[key]); $(key === "wind" ? "keyWind" : "keyRain").hidden = !show[key]; redrawFields(); }; };
   tog("togWind", "wind"); tog("togRain", "rain");
   drawRamp();
   for (const [atoll, list] of ATOLLS){
@@ -685,7 +705,7 @@ function drawTrack(){
     L.polyline(fut.map(ll), { className: "p-ahead", interactive: false }).addTo(drawn);
     for (const p of ahead){ const h = mv(p.ms).getUTCHours(); if (h % 6) continue;
       L.circleMarker(ll(p), { radius: 4.5, className: "p-tick", interactive: false }).addTo(drawn);
-      if (h % 12 === 0 && p.ms - now > 3 * HOUR) label(p, "tk", DAYS[mv(p.ms).getUTCDay()].slice(0, 3) + " " + clock(p.ms)).addTo(drawn); }
+      if (h % 12 === 0 && p.ms - now > 3 * HOUR) label(p, "tk", DAYS[mv(p.ms).getUTCDay()].slice(0, 3) + (h === 0 ? " midnight" : " noon")).addTo(drawn); }
     if (storm.radii && storm.radii.length) galeMk = L.polygon([ll(here)], { className: "p-gale", interactive: false }).addTo(drawn);
     stormMk = L.marker(ll(here), { interactive: false, keyboard: false, zIndexOffset: 1000, icon: L.divIcon({ className: "", iconSize: [48, 48], iconAnchor: [24, 24],
       html: '<div class="cy"><i></i><svg viewBox="0 0 32 32"><path d="M16 4c6 0 10 4 10 9M16 28c-6 0-10-4-10-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="16" cy="16" r="7.5" fill="#ff453a" stroke="#fff" stroke-width="2.5"/></svg></div>' }) }).addTo(drawn);
@@ -698,7 +718,7 @@ function drawTrack(){
     const b = L.latLngBounds([[-0.8, 72.6], [7.1, 73.8]]); if (here) [here, ...ahead.slice(0, 36), ...past.slice(-6)].forEach(p => b.extend(ll(p)));
     map.invalidateSize(); map.fitBounds(b, { padding: [18, 18], animate: false }); }
   $("keyGale").hidden = !galeMk;
-  $("srcline").textContent = !storm ? "" : storm.official ? `Official track: ${storm.label}, issued ${when(storm.issued)}. Wind and rain come from the forecast model.` : "Official track not available right now, so the path is estimated from the forecast model.";
+  $("srcline").textContent = !storm ? "" : storm.official ? `Official track: ${storm.label}, issued ${clock(storm.issued)} ${dayName(storm.issued)}. Wind and rain come from the forecast model.` : "Official track not available right now, so the path is estimated from the forecast model.";
   if (!view) redrawFields();
   const sc = $("scrub"); sc.max = play.max; sc.disabled = $("play").disabled = !play.max;
   $("scrubEnd").textContent = play.max ? DAYS[mv(now + play.max * HOUR).getUTCDay()].slice(0, 3) + " " + clock(Math.round((now + play.max * HOUR) / HOUR) * HOUR) : "";
@@ -712,7 +732,7 @@ function setPlay(v){
   stormMk.setLatLng(ll(pos));
   if (galeMk){ const q = galeAt(storm, ms); galeMk.setLatLngs(q ? galeShape(pos, q) : [ll(pos)]); }
   const hr = Math.round(ms / HOUR) * HOUR, text = v < .2 ? "Now" : DAYS[mv(hr).getUTCDay()].slice(0, 3) + " " + clock(hr);
-  $("chipT").textContent = text; $("chipD").textContent = `${round10(km(island, pos))} km from ${island.name}` + (pos.w ? ` · winds ${Math.round(pos.w / 5) * 5} km/h` : "");
+  $("chipT").textContent = text; $("chipD").textContent = `${round10(km(island, pos))} km from ${island.name}` + (pos.w ? ` · winds near centre ${Math.round(pos.w / 5) * 5} km/h` : "");
   $("scrub").setAttribute("aria-valuetext", text + ", " + $("chipD").textContent);
 }
 function stopPlay(){ play.on = false; $("icoPlay").style.display = ""; $("icoPause").style.display = "none"; $("play").setAttribute("aria-label", "Play the storm path"); }
@@ -732,18 +752,27 @@ $("scrub").oninput = e => { stopPlay(); setPlay(+e.target.value); };
 /* ---------- official Met Service alert ---------- */
 const RANK = { red: 3, orange: 2, yellow: 1, white: 0 };
 let alertsData = store.get("kaani.alerts");
+const isCyclone = a => /cyclone/i.test((a.headline || "") + " " + (a.event || ""));
+function cycloneLive(){ const now = Date.now(); return !!(alertsData && now - alertsData.at < 3 * HOUR && alertsData.alerts.some(a => a.expires > now && isCyclone(a))); }
 function drawAlert(){
-  const now = Date.now(), ok = alertsData && now - alertsData.at < 3 * HOUR;       // an old copy must never look like a current alert
-  const live = ok ? alertsData.alerts.filter(a => a.expires > now) : [];
-  live.sort((a, b) => (/cyclone/i.test(b.headline + b.event) - /cyclone/i.test(a.headline + a.event)) || RANK[b.level] - RANK[a.level] || b.issued - a.issued);
-  const a = live[0], box = $("alert");
-  box.classList.toggle("on", !!a); $("actions").style.display = a ? "none" : "";
-  if (!a) return;
-  box.dataset.level = a.level; $("alertH").textContent = a.headline || a.event || "Weather alert";
-  $("alertM").textContent = [`Effective until ${clock(a.expires)} ${dayName(a.expires)}`, a.area && `Affected area: ${a.area}`].filter(Boolean).join(" · ");
-  box.href = /^https?:\/\//.test(a.link || "") ? a.link : "https://www.meteorology.gov.mv/";
+  const now = Date.now(), fresh = alertsData && now - alertsData.at < 3 * HOUR;       // an old copy must never look like a current alert
+  const all = alertsData ? alertsData.alerts.slice() : [], box = $("alert");
+  all.sort((a, b) => (isCyclone(b) - isCyclone(a)) || RANK[b.level] - RANK[a.level] || b.issued - a.issued);
+  const live = fresh ? all.filter(a => a.expires > now) : [], a = live[0];
+  // If nothing is in force, keep the most recent alert on show as "last official alert" for half a day rather than going blank.
+  const last = a ? null : all.filter(x => x.expires > now - 12 * HOUR && now - alertsData.at < 24 * HOUR).sort((x, y) => (isCyclone(y) - isCyclone(x)) || y.expires - x.expires)[0];
+  box.classList.toggle("on", !!(a || last)); $("actions").style.display = a || last ? "none" : "";
+  if (a){
+    box.dataset.level = a.level; $("alertH").textContent = a.headline || a.event || "Weather alert";
+    $("alertM").textContent = [`Effective until ${clock(a.expires)} ${dayName(a.expires)}`, a.area && `Affected area: ${a.area}`].filter(Boolean).join(" · ");
+    box.href = /^https?:\/\//.test(a.link || "") ? a.link : "https://www.meteorology.gov.mv/";
+  } else if (last){
+    box.dataset.level = "ended"; $("alertH").textContent = "Last official alert: " + (last.headline || last.event || "weather alert");
+    $("alertM").textContent = (last.expires <= now ? `Ended ${clock(last.expires)} ${dayName(last.expires)}.` : `Not refreshed since ${clock(alertsData.at)} ${dayName(alertsData.at)}.`) + " Tap to check the Met Service for the latest.";
+    box.href = "https://www.meteorology.gov.mv/";
+  }
 }
-async function loadAlerts(){ try { const d = await getJSON("data/alerts.json?" + Math.floor(Date.now() / (10 * 60e3))); if (d && d.alerts) { alertsData = d; store.set("kaani.alerts", d); } } catch {} drawAlert(); }
+async function loadAlerts(){ try { const d = await getJSON("data/alerts.json?" + Math.floor(Date.now() / (10 * 60e3))); if (d && d.alerts) { alertsData = d; store.set("kaani.alerts", d); } } catch {} if (data) paint(); else drawAlert(); }
 
 /* ---------- state and refresh ---------- */
 const DEFAULT = { name:"Malé", atoll:"Kaafu", lat:4.175, lon:73.509 };
@@ -790,10 +819,14 @@ function choose(p){
 /* ---------- cameras: only the one on screen plays ---------- */
 const players = new Map();
 const nativeHls = () => !!document.createElement("video").canPlayType("application/vnd.apple.mpegurl");
+let camsOpen = false;
 function buildCams(){
   [...players.keys()].forEach(stop);
   const list = CAMS.filter(c => !c.nativeOnly || nativeHls()).map((c, i) => ({ ...c, i, d: km(island, c) })).sort((a, b) => a.d - b.d);
-  $("cams").innerHTML = list.map(c => `<div class="cam" data-i="${c.i}"><div class="frame">
+  $("camsSub").textContent = `Nearest to ${island.name} first.`;
+  const more = $("camsMore"); more.hidden = list.length <= 3; more.textContent = camsOpen ? "Show fewer cameras" : `Show all ${list.length} cameras`;
+  more.onclick = () => { camsOpen = !camsOpen; buildCams(); if (!camsOpen) $("h-cams").scrollIntoView({ block: "start" }); };
+  $("cams").innerHTML = (camsOpen ? list : list.slice(0, 3)).map(c => `<div class="cam" data-i="${c.i}"><div class="frame">
       ${c.yt ? "" : `<video muted playsinline aria-label="Live camera, ${c.name}, ${c.sub}"></video>`}
       <div class="msg">Connecting…</div><span class="live">LIVE</span>
       ${`<button class="fs" aria-label="Full screen, ${c.name}"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 7V2h5M16 7V2h-5M2 11v5h5M16 11v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
