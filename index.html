@@ -44,7 +44,7 @@ a{color:var(--accent);text-decoration:none}
 
 /* official alert, in the Met Service's own colour */
 .alert{margin-top:20px;border-radius:var(--r);padding:20px;background:var(--card);color:#1d1d1f;display:none}
-.alert.on{display:block}
+.alert.on{display:block;text-decoration:none}
 .alert[data-level=white]{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .alert[data-level=yellow]{background:#f6c443}
 .alert[data-level=orange]{background:#ff9f2e}
@@ -53,7 +53,7 @@ a{color:var(--accent);text-decoration:none}
 .alert svg{flex:none}
 .alert h2{font-size:1.25rem;letter-spacing:-.01em;margin:0;text-transform:uppercase}
 .alert p{font-size:1.0625rem;line-height:1.4;margin-top:10px}
-.alert .meta{font-size:.875rem;opacity:.8;margin-top:10px}
+.alert .meta{font-size:.9375rem;opacity:.85;margin-top:8px}
 .alert a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:inherit;font-weight:600;font-size:.9375rem;text-decoration:underline;text-underline-offset:3px}
 /* hero */
 .hero{padding:44px 0 28px;text-align:center}
@@ -195,12 +195,10 @@ footer p+p{margin-top:8px}
 </div></div>
 
 <main class="wrap">
-  <div class="alert" id="alert" role="region" aria-label="Official weather alert">
+  <a class="alert" id="alert" href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener" aria-label="Official weather alert, opens the Maldives Meteorological Service">
     <div class="top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c7 0 11 4 11 9M16 29C9 29 5 25 5 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="3.6"/></svg><h2 id="alertH"></h2></div>
-    <p id="alertP"></p>
     <div class="meta" id="alertM"></div>
-    <a id="alertA" href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Maldives Meteorological Service ↗</a>
-  </div>
+  </a>
   <div class="hero">
     <div class="eyebrow"><i class="dot" id="dot"></i><span id="place">Malé</span></div>
     <h1 class="fade" id="headline">Checking the forecast…</h1>
@@ -705,9 +703,9 @@ function drawAlert(){
   const a = live[0], box = $("alert");
   box.classList.toggle("on", !!a); $("actions").style.display = a ? "none" : "";
   if (!a) return;
-  box.dataset.level = a.level; $("alertH").textContent = a.headline || a.event || "Weather alert"; $("alertP").textContent = a.description;
-  $("alertM").textContent = [`Effective until ${clock(a.expires)} ${dayName(a.expires)}`, a.area && `Affected area: ${a.area}`, live.length > 1 && `${live.length - 1} more alert${live.length > 2 ? "s" : ""} in force`].filter(Boolean).join(" · ");
-  $("alertA").href = /^https?:\/\//.test(a.link || "") ? a.link : "https://www.meteorology.gov.mv/";
+  box.dataset.level = a.level; $("alertH").textContent = a.headline || a.event || "Weather alert";
+  $("alertM").textContent = [`Effective until ${clock(a.expires)} ${dayName(a.expires)}`, a.area && `Affected area: ${a.area}`].filter(Boolean).join(" · ");
+  box.href = /^https?:\/\//.test(a.link || "") ? a.link : "https://www.meteorology.gov.mv/";
 }
 async function loadAlerts(){ try { const d = await getJSON("data/alerts.json?" + Math.floor(Date.now() / (10 * 60e3))); if (d && d.alerts) { alertsData = d; store.set("kaani.alerts", d); } } catch {} drawAlert(); }
 
