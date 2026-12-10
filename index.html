@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kaani">
+<title>Kaani Watch</title>
+<style>
+:root{
+  --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --ink2:#6e6e73; --ink3:#86868b; --line:rgba(0,0,0,.08);
+  --accent:#0071e3; --bar:rgba(245,245,247,.72); --track:#e8e8ed;
+  --l0:#34c759; --l1:#f5b400; --l2:#ff9500; --l3:#ff3b30;
+  --r:22px; --ease:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000; --card:#1c1c1e; --ink:#f5f5f7; --ink2:#a1a1a6; --ink3:#86868b; --line:rgba(255,255,255,.12);
+  --accent:#2997ff; --bar:rgba(0,0,0,.72); --track:#2c2c2e;
+  --l0:#30d158; --l1:#ffd60a; --l2:#ff9f0a; --l3:#ff453a;
+}}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:100%/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:var(--accent);text-decoration:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* top bar: translucent, content scrolls beneath */
+.bar{position:sticky;top:0;z-index:20;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px;gap:12px}
+.brand{font-weight:600;font-size:1.0625rem;letter-spacing:-.01em}
+.pick{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--accent);font-size:1.0625rem;max-width:65%}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick svg{flex:none}
+.pick:active,.pill:active,.btn:active,.row:active{transform:scale(.97);opacity:.8}
+.pick,.pill,.btn{transition:transform .1s ease-out,opacity .1s ease-out}
+
+/* hero */
+.hero{padding:44px 0 28px;text-align:center}
+.eyebrow{font-size:.9375rem;font-weight:600;color:var(--ink2);margin-bottom:10px;display:flex;justify-content:center;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ink3)}
+h1{font-size:clamp(2.25rem,8.5vw,4rem);line-height:1.06;letter-spacing:-.025em;font-weight:700;text-wrap:balance;max-width:16ch;margin:0 auto}
+.lede{font-size:clamp(1.0625rem,2.6vw,1.3125rem);line-height:1.4;color:var(--ink2);max-width:34ch;margin:16px auto 0;text-wrap:pretty}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--accent);color:#fff;font-size:1.0625rem}
+.stamp{font-size:.8125rem;color:var(--ink3);margin-top:16px;min-height:1.2em}
+
+/* sections */
+section{margin-top:44px}
+h2{font-size:1.5rem;line-height:1.15;letter-spacing:-.015em;font-weight:700;margin-bottom:4px}
+.sub{color:var(--ink2);font-size:.9375rem;margin-bottom:16px}
+.card{background:var(--card);border-radius:var(--r);padding:20px}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--card);border-radius:var(--r);padding:18px 18px 16px;min-width:0}
+.tile .k{font-size:.8125rem;font-weight:600;color:var(--ink2)}
+.tile .v{font-size:2.25rem;line-height:1.1;font-weight:700;letter-spacing:-.025em;margin-top:8px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:1rem;font-weight:600;letter-spacing:0;color:var(--ink2);margin-left:3px}
+.tile .n{font-size:.875rem;color:var(--ink2);margin-top:4px}
+
+/* 24 hour chart */
+.chart{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:132px;align-items:end;margin-top:6px}
+.chart i{display:block;border-radius:4px 4px 2px 2px;background:var(--track);min-height:4px}
+.ticks{display:grid;grid-template-columns:repeat(4,1fr);font-size:.75rem;color:var(--ink3);margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8125rem;color:var(--ink2);margin-top:14px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.gale{display:flex;align-items:center;gap:14px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.gale .pct{font-size:1.75rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-width:3.2ch}
+.gale .t{font-size:.9375rem;color:var(--ink2);line-height:1.35}
+.meter{height:6px;border-radius:3px;background:var(--track);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--l2);width:0;transition:width .5s var(--ease)}
+
+/* cameras: all on the page, nearest one large */
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.cam{min-width:0}
+.cam:first-child{grid-column:1/-1}
+@media (min-width:760px){.cams{grid-template-columns:repeat(4,1fr)}.cam:first-child{grid-column:span 2;grid-row:span 2}}
+.cam:not(:first-child) .cap{font-size:.9375rem;flex-direction:column;gap:0}
+.cam:not(:first-child) .fs{width:36px;height:36px;right:6px;bottom:6px}
+.cam:not(:first-child) .msg{font-size:.8125rem}
+.frame{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#111}
+.frame video{width:100%;height:100%;object-fit:cover;display:block}
+.frame .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:.9375rem;text-align:center;padding:16px}
+.frame .msg a{color:#fff;text-decoration:underline}
+.live{position:absolute;left:12px;top:12px;font-size:.6875rem;font-weight:700;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:4px 9px;border-radius:999px;display:none;align-items:center;gap:6px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff453a}
+.playing .live{display:flex}.playing .msg{display:none}
+.fs{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;color:#fff}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;font-size:1.0625rem;font-weight:600}
+.cap span{font-size:.875rem;font-weight:400;color:var(--ink2)}
+
+.map{border-radius:var(--r);overflow:hidden;background:var(--card);aspect-ratio:4/5}
+@media (min-width:760px){.map{aspect-ratio:16/9}}
+.map iframe{width:100%;height:100%;border:0;display:block}
+
+footer{margin:44px 0 36px;font-size:.75rem;line-height:1.5;color:var(--ink3)}
+footer p+p{margin-top:8px}
+
+/* island picker sheet */
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;height:min(86dvh,720px);background:var(--card);border-radius:20px 20px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .45s var(--ease);box-shadow:0 -10px 40px rgba(0,0,0,.2);visibility:hidden}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .sheet{transform:none;visibility:visible}
+.sheet header{padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet h3{font-size:1.0625rem;font-weight:600}
+.btn{min-height:44px;padding:0 6px;color:var(--accent);font-size:1.0625rem;font-weight:600}
+.search{width:100%;height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:1.0625rem;padding:0 14px}
+.list{overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(20px + env(safe-area-inset-bottom));flex:1}
+.grp{font-size:.8125rem;font-weight:600;color:var(--ink2);padding:18px 0 6px}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;text-align:left;font-size:1.0625rem;border-bottom:1px solid var(--line);transition:transform .1s ease-out,opacity .1s ease-out}
+.row[aria-current=true]{color:var(--accent);font-weight:600}
+.row small{color:var(--ink3);font-size:.875rem;font-weight:400}
+.empty{color:var(--ink2);padding:24px 0;font-size:.9375rem}
+
+.fade{transition:opacity .25s ease}.loading .fade{opacity:.35}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-transparency:reduce){.bar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body class="loading">
+
+<div class="bar"><div class="wrap">
+  <div class="brand">Kaani Watch</div>
+  <button class="pick" id="pick" aria-haspopup="dialog"><span id="pickName">Malé</span>
+    <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div></div>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow"><i class="dot" id="dot"></i><span id="place">Malé</span></div>
+    <h1 class="fade" id="headline">Checking the forecast…</h1>
+    <p class="lede fade" id="lede">&nbsp;</p>
+    <div class="actions">
+      <a class="pill" href="https://www.meteorology.gov.mv/" target="_blank" rel="noopener">Official alert ↗</a>
+    </div>
+    <p class="stamp" id="stamp" aria-live="polite"></p>
+  </div>
+
+  <div class="tiles fade" id="tiles">
+    <div class="tile"><div class="k">Wind now</div><div class="v" id="t1">–</div><div class="n" id="n1">&nbsp;</div></div>
+    <div class="tile"><div class="k">Strongest gusts</div><div class="v" id="t2">–</div><div class="n" id="n2">&nbsp;</div></div>
+    <div class="tile"><div class="k">Rain, next 24 hours</div><div class="v" id="t3">–</div><div class="n" id="n3">&nbsp;</div></div>
+    <div class="tile"><div class="k">Open-sea waves</div><div class="v" id="t4">–</div><div class="n" id="n4">&nbsp;</div></div>
+  </div>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">Next 24 hours</h2>
+    <p class="sub">Wind gusts, hour by hour.</p>
+    <div class="card fade">
+      <div class="chart" id="chart" role="img" aria-label="Hourly wind gusts"></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="legend">
+        <span><b style="background:var(--l0)"></b>Calm</span><span><b style="background:var(--l1)"></b>Windy</span><span><b style="background:var(--l2)"></b>Very strong</span><span><b style="background:var(--l3)"></b>Dangerous</span>
+      </div>
+      <div class="gale">
+        <div class="pct" id="galePct">–</div>
+        <div style="flex:1"><div class="t">Chance of gale-force wind in the next 24 hours</div><div class="meter"><i id="galeBar"></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-cams">
+    <h2 id="h-cams">Live cameras</h2>
+    <p class="sub">Nearest to you first.</p>
+    <div class="cams" id="cams"></div>
+  </section>
+
+  <section aria-labelledby="h-map">
+    <h2 id="h-map">Wind map</h2>
+    <p class="sub">Live wind across the Maldives. The pin is your island.</p>
+    <div class="map"><iframe id="map" title="Live wind map" loading="lazy"></iframe></div>
+  </section>
+
+  <footer>
+    <p>Follow the Maldives Meteorological Service for official warnings. This page is a guide, not an official forecast. Forecast figures can run lower than what a cyclone delivers close to its centre.</p>
+    <p>Forecast data: Open-Meteo (ECMWF). Storm position is estimated from the forecast model. Cameras: Dhiraagu. Map: Windy. Times are Maldives time.</p>
+  </footer>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <header>
+    <div class="grab"></div>
+    <div class="top"><h3 id="sheetTitle">Choose your island</h3><button class="btn" id="done">Done</button></div>
+    <input class="search" id="q" type="search" placeholder="Search islands and resorts" autocomplete="off" enterkeyhint="search" aria-label="Search islands and resorts">
+  </header>
+  <div class="list" id="list"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.light.min.js" defer></script>
+<script>
+"use strict";
+const ATOLLS = [["Haa Alif",[["Dhidhdhoo",6.887,73.114]]],["Haa Dhaalu",[["Kulhudhuffushi",6.622,73.07]]],["Shaviyani",[["Funadhoo",6.151,73.29]]],["Noonu",[["Manadhoo",5.767,73.414]]],["Raa",[["Ungoofaaru",5.668,73.03]]],["Baa",[["Eydhafushi",5.103,73.071]]],["Lhaviyani",[["Naifaru",5.444,73.366]]],["Kaafu",[["Hulhumalé",4.211,73.538],["Maafushi",3.942,73.491],["Malé",4.175,73.509],["Thulusdhoo",4.374,73.651],["Villimalé",4.173,73.485]]],["Alif Alif",[["Rasdhoo",4.263,72.992]]],["Alif Dhaal",[["Dhangethi",3.608,72.955],["Maamigili",3.477,72.836],["Mahibadhoo",3.757,72.969],["Mandhoo",3.697,72.71]]],["Vaavu",[["Felidhoo",3.472,73.547],["Fulidhoo",3.68,73.416],["Keyodhoo",3.462,73.55],["Rakeedhoo",3.315,73.47],["Thinadhoo",3.488,73.538]]],["Meemu",[["Dhiggaru",3.114,73.563],["Kolhufushi",2.78,73.425],["Maduvvari",3.105,73.572],["Mulah",2.947,73.585],["Muli",2.922,73.581],["Naalaafushi",2.895,73.577],["Raimmandhoo",3.09,73.639],["Veyvah",2.956,73.6]]],["Faafu",[["Bileddhoo",3.118,72.984],["Dharanboodhoo",3.063,72.926],["Feeali",3.27,73.002],["Magoodhoo",3.077,72.959],["Nilandhoo",3.057,72.89]]],["Dhaalu",[["Bandidhoo",2.937,72.99],["Hulhudheli",2.858,72.846],["Kudahuvadhoo",2.671,72.894],["Maaenboodhoo",2.696,72.964],["Meedhoo",2.998,73.007],["Rinbudhoo",2.924,72.895]]],["Thaa",[["Buruni",2.559,73.107],["Dhiyamigili",2.339,73.337],["Gaadhiffushi",2.253,73.213],["Guraidhoo",2.325,73.319],["Hirilandhoo",2.271,72.932],["Kandoodhoo",2.32,72.917],["Kinbidhoo",2.169,73.068],["Madifushi",2.356,73.355],["Omadhoo",2.168,73.024],["Thimarafushi",2.209,73.148],["Vandhoo",2.292,72.942],["Veymandoo",2.188,73.096],["Vilufushi",2.503,73.309]]],["Laamu",[["Dhanbidhoo",2.095,73.545],["Fonadhoo",1.832,73.503],["Gan",1.912,73.54],["Hithadhoo",1.797,73.388],["Isdhoo",2.119,73.567],["Kunahandhoo",1.783,73.368],["Maabaidhoo",2.029,73.533],["Maamendhoo",1.817,73.389],["Maavah",1.886,73.244],["Mundoo",2.012,73.534]]],["Gaafu Alif",[["Viligili",0.759,73.433]]],["Gaafu Dhaalu",[["Thinadhoo",0.531,73.0]]],["Fuvahmulah",[["Fuvahmulah",-0.299,73.424]]],["Addu",[["Hithadhoo",-0.607,73.089]]]];
+const CAMS = [
+  {id:"c7c283cbe058b", name:"Hulhumalé", lat:4.212, lon:73.540},
+  {id:"c1749cde3d7cd", name:"B. Eydhafushi", lat:5.103, lon:73.071},
+  {id:"c3332a0422285", name:"L. Gan", lat:1.912, lon:73.540},
+  {id:"c09580a7e124c", name:"Adh. Dhangethi", lat:3.608, lon:72.955},
+  {id:"cef0613c3796f", name:"K. Malé", lat:4.175, lon:73.509},
+];
+const MVT = 5 * 3600e3, HOUR = 3600e3;
+const ISLAND_TTL = 30 * 60e3, STORM_TTL = 6 * HOUR;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- time, in Maldives time whatever the viewer's clock zone ---------- */
+const toEpoch = s => Date.parse(s + ":00Z") - MVT;          // API hour string (MVT) -> real epoch
+const mv = ms => new Date(ms + MVT);                         // read with getUTC*
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const dayDiff = ms => Math.floor((ms + MVT) / 864e5) - Math.floor((Date.now() + MVT) / 864e5);
+function clock(ms){ const d = mv(ms), h = d.getUTCHours(), m = d.getUTCMinutes();
+  return (h % 12 || 12) + (m ? ":" + String(m).padStart(2, "0") : "") + (h < 12 ? " am" : " pm"); }
+function dayName(ms){ const n = dayDiff(ms); return n === 0 ? "today" : n === 1 ? "tomorrow" : DAYS[mv(ms).getUTCDay()]; }
+function when(ms){ return Math.abs(ms - Date.now()) < 1.5 * HOUR ? "now" : clock(ms) + " " + dayName(ms); }
+function partOfDay(ms){
+  if (Math.abs(ms - Date.now()) < 2 * HOUR) return "now";
+  const h = mv(ms).getUTCHours(), n = dayDiff(ms), day = n === 1 ? "tomorrow" : DAYS[mv(ms).getUTCDay()];
+  const part = h < 5 ? "early" : h < 12 ? "morning" : h < 17 ? "afternoon" : h < 21 ? "evening" : "night";
+  if (n === 0) return part === "early" ? "early today" : part === "night" ? "tonight" : "this " + part;
+  return part === "early" ? "early " + day : day + " " + part;
+}
+
+/* ---------- geography ---------- */
+const rad = d => d * Math.PI / 180;
+function km(a, b){ const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon/2)**2;
+  return 12742 * Math.asin(Math.sqrt(h)); }
+const COMPASS = ["north","north-northeast","northeast","east-northeast","east","east-southeast","southeast","south-southeast","south","south-southwest","southwest","west-southwest","west","west-northwest","northwest","north-northwest"];
+function direction(from, to){ const y = Math.sin(rad(to.lon - from.lon)) * Math.cos(rad(to.lat));
+  const x = Math.cos(rad(from.lat)) * Math.sin(rad(to.lat)) - Math.sin(rad(from.lat)) * Math.cos(rad(to.lat)) * Math.cos(rad(to.lon - from.lon));
+  return COMPASS[Math.round(((Math.atan2(y, x) * 180 / Math.PI + 360) % 360) / 22.5) % 16]; }
+const round10 = n => Math.max(10, Math.round(n / 10) * 10);
+
+/* ---------- data ---------- */
+async function getJSON(url){ const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
+const TZ = "&timezone=Indian%2FMaldives";
+
+async function loadIsland(p){
+  const q = `latitude=${p.lat}&longitude=${p.lon}`;
+  const [fc, sea, ens] = await Promise.all([
+    getJSON(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,precipitation&current=wind_speed_10m,wind_gusts_10m&forecast_days=3${TZ}`),
+    getJSON(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height&forecast_days=3${TZ}`).catch(() => null),
+    getJSON(`https://ensemble-api.open-meteo.com/v1/ensemble?${q}&hourly=wind_speed_10m&models=ecmwf_ifs025&forecast_days=3${TZ}`).catch(() => null),
+  ]);
+  return { at: Date.now(), fc, sea, ens };
+}
+
+// The storm centre is where sea-level pressure is lowest. One coarse grid covers the Maldives and the sea either side.
+const GRID = { lat0:-1, lat1:7, lon0:66, lon1:80 };
+async function loadStorm(){
+  const la = [], lo = [];
+  for (let a = GRID.lat0; a <= GRID.lat1; a++) for (let o = GRID.lon0; o <= GRID.lon1; o++){ la.push(a); lo.push(o); }
+  const pts = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${la.join()}&longitude=${lo.join()}&hourly=pressure_msl&forecast_days=3${TZ}`);
+  const times = pts[0].hourly.time, cols = GRID.lon1 - GRID.lon0 + 1, rows = GRID.lat1 - GRID.lat0 + 1, track = [];
+  for (let h = 0; h < times.length; h++){
+    const p = pts.map(x => x.hourly.pressure_msl[h]);
+    if (p.some(v => v == null)) { track.push(null); continue; }
+    let mi = 0; p.forEach((v, i) => { if (v < p[mi]) mi = i; });
+    const r = Math.floor(mi / cols), c = mi % cols, typical = [...p].sort((a, b) => a - b)[p.length >> 1];
+    // Not a storm if the dip is shallow, or if the lowest point sits on the edge (centre is outside the area).
+    if (typical - p[mi] < 3 || r === 0 || c === 0 || r === rows - 1 || c === cols - 1) { track.push(null); continue; }
+    let sw = 0, slat = 0, slon = 0, edge = -Infinity;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) edge = Math.max(edge, p[(r + dr) * cols + c + dc]);
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++){
+      const i = (r + dr) * cols + c + dc, w = (edge - p[i]) ** 2;
+      sw += w; slat += w * pts[i].latitude; slon += w * pts[i].longitude;
+    }
+    track.push(sw ? { lat: slat / sw, lon: slon / sw } : { lat: pts[mi].latitude, lon: pts[mi].longitude });
+  }
+  return { at: Date.now(), t0: toEpoch(times[0]), track };
+}
+
+function stormAt(storm, ms){
+  const f = (ms - storm.t0) / HOUR, i = Math.floor(f), a = storm.track[i], b = storm.track[i + 1];
+  if (!a) return null; if (!b) return a;
+  const k = f - i; return { lat: a.lat + (b.lat - a.lat) * k, lon: a.lon + (b.lon - a.lon) * k };
+}
+
+/* ---------- turning numbers into plain words ---------- */
+function level(gust){ return gust >= 90 ? 3 : gust >= 62 ? 2 : gust >= 40 ? 1 : 0; }
+const LCOL = ["var(--l0)","var(--l1)","var(--l2)","var(--l3)"];
+
+function summarise(p, d, storm){
+  const now = Date.now(), H = d.fc.hourly, t = H.time.map(toEpoch);
+  let i0 = t.findIndex(x => x + HOUR > now); if (i0 < 0) i0 = 0;
+  const win = (arr, n = 24) => arr.slice(i0, i0 + n);
+  const gusts = win(H.wind_gusts_10m), peak = Math.max(...gusts), peakAt = t[i0 + gusts.indexOf(peak)];
+  const rain = win(H.precipitation).reduce((a, b) => a + (b || 0), 0);
+  let wave = null, waveAt = null;
+  if (d.sea && d.sea.hourly) { const w = win(d.sea.hourly.wave_height).filter(v => v != null);
+    if (w.length){ wave = Math.max(...w); waveAt = t[i0 + win(d.sea.hourly.wave_height).indexOf(wave)]; } }
+  let gale = null;
+  if (d.ens && d.ens.hourly){ const m = Object.keys(d.ens.hourly).filter(k => k.startsWith("wind_speed_10m"));
+    const et = d.ens.hourly.time.map(toEpoch); let e0 = et.findIndex(x => x + HOUR > now); if (e0 < 0) e0 = 0;
+    if (m.length) gale = Math.round(100 * m.filter(k => d.ens.hourly[k].slice(e0, e0 + 24).some(v => v >= 62)).length / m.length); }
+
+  // Storm: where it is now, and when it passes closest.
+  let s = null;
+  if (storm){ const here = stormAt(storm, now);
+    if (here){ let best = { d: km(p, here), at: now };
+      for (let i = 0; i < storm.track.length; i++){ const ms = storm.t0 + i * HOUR; if (ms <= now || !storm.track[i]) continue;
+        const dd = km(p, storm.track[i]); if (dd < best.d) best = { d: dd, at: ms, pos: storm.track[i] }; }
+      const soon = stormAt(storm, now + 3 * HOUR);
+      s = { dist: km(p, here), dir: direction(p, here), closing: best.at > now + HOUR, away: soon ? km(p, soon) > km(p, here) + 5 : false, best };
+    } }
+  let lv = level(peak);
+  if (s && s.closing && s.best.d < 80) lv = 3; else if (s && s.closing && s.best.d < 160) lv = Math.max(lv, 2);
+  return { i0, t, gusts, peak, peakAt, rain, wave, waveAt, gale, s, lv, cur: d.fc.current };
+}
+
+function render(p, x){
+  const label = ["Settled for now.", "Windy", "Very strong winds", "Dangerous winds"][x.lv];
+  const at = x.s && x.s.closing && x.lv >= 2 && level(x.peak) < x.lv ? x.s.best.at : x.peakAt, pod = partOfDay(at);
+  $("headline").textContent = x.lv === 0 ? label : pod === "now" ? label + " now." : label + " " + pod + ".";
+  $("dot").style.background = LCOL[x.lv];
+
+  let lede;
+  if (!x.s) lede = "No storm centre is showing near the Maldives in the forecast right now.";
+  else {
+    lede = `The storm centre is about ${round10(x.s.dist)} km ${x.s.dir} of ${p.name}`;
+    if (x.s.closing) lede += ` and getting closer. It should pass nearest around ${when(x.s.best.at)}, about ${round10(x.s.best.d)} km away.`;
+    else lede += x.s.away ? " and moving away." : ".";
+  }
+  $("lede").textContent = lede;
+
+  const unit = (v, u) => `${v}<small>${u}</small>`;
+  $("t1").innerHTML = unit(Math.round(x.cur.wind_speed_10m), "km/h"); $("n1").textContent = `Gusts ${Math.round(x.cur.wind_gusts_10m)} km/h`;
+  $("t2").innerHTML = unit(Math.round(x.peak), "km/h"); $("n2").textContent = when(x.peakAt) === "now" ? "Right now" : "Around " + when(x.peakAt);
+  $("t3").innerHTML = unit(Math.round(x.rain), "mm"); $("n3").textContent = x.rain < 10 ? "Light" : x.rain < 50 ? "Moderate" : x.rain < 100 ? "Heavy" : "Very heavy";
+  if (x.wave == null){ $("t4").textContent = "–"; $("n4").textContent = "Not available here"; }
+  else { $("t4").innerHTML = unit(x.wave.toFixed(1), "m"); $("n4").textContent = (x.wave < 1.25 ? "Slight" : x.wave < 2.5 ? "Moderate" : x.wave < 4 ? "Rough" : "Very rough") + ", peak " + when(x.waveAt); }
+
+  const top = Math.max(100, x.peak);
+  $("chart").innerHTML = x.gusts.map(g => `<i style="height:${Math.max(4, g / top * 100)}%;background:${LCOL[level(g)]}"></i>`).join("");
+  $("chart").setAttribute("aria-label", `Hourly wind gusts for the next 24 hours, peaking at ${Math.round(x.peak)} kilometres per hour ${when(x.peakAt)}`);
+  $("ticks").innerHTML = [0, 6, 12, 18].map(k => `<span>${k ? clock(x.t[x.i0 + k]) : "Now"}</span>`).join("");
+  $("galePct").textContent = x.gale == null ? "–" : x.gale + "%"; $("galeBar").style.width = (x.gale || 0) + "%";
+}
+
+/* ---------- state and refresh ---------- */
+const DEFAULT = { name:"Malé", atoll:"Kaafu", lat:4.175, lon:73.509 };
+let island = store.get("kaani.island") || DEFAULT, data = null, storm = store.get("kaani.storm"), busy = false;
+if (storm && Date.now() - storm.at > STORM_TTL * 2) storm = null;
+const key = p => `kaani.fc.${p.lat},${p.lon}`;
+
+function paint(){ if (!data) return;
+  try { render(island, summarise(island, data, storm)); document.body.classList.remove("loading");
+    $("stamp").textContent = "Updated " + clock(data.at) + ". Refreshes by itself."; }
+  catch (e) { console.error(e); } }
+
+async function refresh(force){
+  if (busy) return; busy = true;
+  try {
+    const jobs = [];
+    if (force || !data || Date.now() - data.at > ISLAND_TTL)
+      jobs.push(loadIsland(island).then(d => { data = d; store.set(key(island), d); }));
+    if (!storm || Date.now() - storm.at > STORM_TTL)
+      jobs.push(loadStorm().then(s => { storm = s; store.set("kaani.storm", s); }).catch(e => console.warn("storm", e)));
+    await Promise.all(jobs); paint();
+  } catch (e) {
+    console.warn(e);
+    if (data) $("stamp").textContent = "Showing the forecast from " + clock(data.at) + ". Couldn't refresh just now.";
+    else { $("headline").textContent = "Couldn't load the forecast."; $("lede").textContent = "Check your connection. This page will keep trying."; }
+  } finally { busy = false; }
+}
+
+function choose(p){
+  island = p; store.set("kaani.island", p);
+  $("pickName").textContent = $("place").textContent = p.name; document.title = "Kaani Watch · " + p.name;
+  data = store.get(key(p)); document.body.classList.add("loading");
+  if (data && Date.now() - data.at < 3 * HOUR) paint(); else data = null;
+  refresh(!data); buildCams(); setMap();
+}
+
+/* ---------- cameras: only the one on screen plays ---------- */
+const players = new Map();
+function buildCams(){
+  players.forEach(stop); players.clear();
+  const sorted = [...CAMS].sort((a, b) => km(island, a) - km(island, b));
+  $("cams").innerHTML = sorted.map(c => `<div class="cam" data-id="${c.id}"><div class="frame">
+      <video muted playsinline aria-label="Live camera, ${c.name}"></video>
+      <div class="msg">Connecting…</div><span class="live">LIVE</span>
+      <button class="fs" aria-label="Full screen, ${c.name}"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 7V2h5M16 7V2h-5M2 11v5h5M16 11v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div><div class="cap">${c.name}<span>${Math.round(km(island, c)) < 5 ? "Here" : round10(km(island, c)) + " km away"}</span></div></div>`).join("");
+  document.querySelectorAll(".cam").forEach(el => { watcher.observe(el);
+    el.querySelector(".fs").onclick = () => { const v = el.querySelector("video");
+      try { (v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen).call(v); } catch {} }; });
+}
+function start(el){
+  if (players.has(el)) return;
+  const v = el.querySelector("video"), frame = el.querySelector(".frame"), src = `https://kaani.io/live/${el.dataset.id}_sd/index.m3u8`;
+  const fail = () => { frame.classList.remove("playing"); el.querySelector(".msg").innerHTML = 'Camera not available right now.<a href="https://kaani.io/" target="_blank" rel="noopener">Open kaani.io ↗</a>'; };
+  v.onplaying = () => frame.classList.add("playing");
+  let h = null;
+  if (window.Hls && Hls.isSupported()){
+    h = new Hls({ liveSyncDurationCount: 3, maxBufferLength: 10 });
+    h.on(Hls.Events.ERROR, (_, e) => { if (e.fatal) { fail(); stop(el); } });
+    h.loadSource(src); h.attachMedia(v);
+  } else if (v.canPlayType("application/vnd.apple.mpegurl")) { v.src = src; v.onerror = fail; }
+  else return fail();
+  v.play().catch(() => {}); players.set(el, h);
+}
+function stop(el){ const h = players.get(el), v = el.querySelector("video");
+  if (h) h.destroy(); else { v.removeAttribute("src"); v.load(); }
+  el.querySelector(".frame").classList.remove("playing"); players.delete(el); }
+const watcher = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && e.intersectionRatio >= .4 && !document.hidden) start(e.target);
+  else if (players.has(e.target)) { stop(e.target); e.target.querySelector(".msg").textContent = "Connecting…"; }
+}), { threshold: [0, .4] });
+
+function setMap(){
+  $("map").src = `https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=5&overlay=wind&product=ecmwf&level=surface&lat=${island.lat}&lon=${island.lon}&marker=true`;
+}
+
+/* ---------- island picker ---------- */
+let lastFocus = null, searchTimer = 0, searchSeq = 0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const fold = s => s.normalize("NFD").replace(/[̀-ͯ']/g, "").toLowerCase();
+function rowHTML(p){ return `<button class="row" data-p="${esc(JSON.stringify(p))}" aria-current="${p.name === island.name && Math.abs(p.lat - island.lat) < .01}">${esc(p.name)}<small>${esc(p.atoll || "")}</small></button>`; }
+function drawList(extra){
+  const q = fold($("q").value.trim()); let html = "";
+  for (const [atoll, list] of ATOLLS){
+    const hit = list.filter(([n]) => !q || fold(n).includes(q) || fold(atoll).includes(q));
+    if (hit.length) html += `<div class="grp">${esc(atoll)}</div>` + hit.map(([name, lat, lon]) => rowHTML({ name, atoll, lat, lon })).join("");
+  }
+  if (extra && extra.length) html += `<div class="grp">More places</div>` + extra.map(rowHTML).join("");
+  $("list").innerHTML = html || `<div class="empty">${q.length < 3 ? "Keep typing to search." : extra ? "Nothing found. Try another spelling." : "Searching…"}</div>`;
+}
+function onSearch(){
+  drawList(); clearTimeout(searchTimer);
+  const q = $("q").value.trim(), seq = ++searchSeq; if (q.length < 3) return;
+  searchTimer = setTimeout(async () => {
+    try { const r = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=en&countryCode=MV`);
+      if (seq !== searchSeq) return;
+      const known = new Set(ATOLLS.flatMap(([, l]) => l.map(([n]) => fold(n))));
+      drawList((r.results || []).filter(x => !known.has(fold(x.name))).map(x => ({ name: x.name, atoll: x.admin1 || "", lat: +x.latitude.toFixed(3), lon: +x.longitude.toFixed(3) })));
+    } catch { if (seq === searchSeq) drawList([]); }
+  }, 350);
+}
+function openSheet(){ lastFocus = document.activeElement; $("q").value = ""; drawList(); document.body.classList.add("open"); document.body.style.overflow = "hidden";
+  const cur = $("list").querySelector('[aria-current="true"]'); if (cur) cur.scrollIntoView({ block: "center" }); $("done").focus(); }
+function closeSheet(){ document.body.classList.remove("open"); document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
+$("pick").onclick = openSheet; $("done").onclick = closeSheet; $("scrim").onclick = closeSheet; $("q").oninput = onSearch;
+$("list").onclick = e => { const b = e.target.closest(".row"); if (b) { closeSheet(); choose(JSON.parse(b.dataset.p)); window.scrollTo({ top: 0 }); } };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+/* ---------- go ---------- */
+choose(island);
+setInterval(() => { if (!document.hidden) { paint(); refresh(); } }, 5 * 60e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { paint(); refresh(); } else [...players.keys()].forEach(stop); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) document.querySelectorAll(".cam").forEach(el => { watcher.unobserve(el); watcher.observe(el); }); });
+</script>
+</body>
+</html>
